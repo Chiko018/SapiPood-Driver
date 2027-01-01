@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chiko018.github.io/SapiPood-Driver/sitemap.xml
