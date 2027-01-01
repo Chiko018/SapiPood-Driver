@@ -10,9 +10,12 @@ let pemuatG; async function bacaGlb(buf) {
 }
 // berkas biner: diambil langsung, atau dari bungkus <nama>.js buatan tools/bungkus.py kalau hosting tidak mau mengirim .glb dan .hdr
 const BERKAS = window.BERKAS = {}; async function ambilBerkas(f) {
+  const siap = await window.LAYAR?.ambil(f); if (siap) return siap; // sudah diunduh layar loading
   const r = await fetch(f).catch(() => null); if (r?.ok) { const b = await r.arrayBuffer(); if (b.byteLength > 1000 && new Uint8Array(b)[0] !== 60) return b; }
   await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f + '.js'; s.onload = ok; s.onerror = () => no(new Error(f + ' tidak ditemukan')); document.head.append(s); }); const t = BERKAS[f]; delete BERKAS[f]; return Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer;
 }
+const ambilJson = async f => { const b = await window.LAYAR?.ambil(f); if (b) return JSON.parse(new TextDecoder().decode(b)); const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' tidak ditemukan'); return r.json(); };
+const urlGambar = async f => { const b = await window.LAYAR?.ambil(f); return b ? URL.createObjectURL(new Blob([b], { type: 'image/webp' })) : f; };
 async function muatFile(f) {
   const a = new T.Group(); a.add((await bacaGlb(await ambilBerkas(MODEL_DIR + f))).scene); a.rotation.y = -Math.PI / 2;
   a.traverse(o => { if (!o.isMesh) return; const kaca = o.material.transparent; o.castShadow = !kaca; o.receiveShadow = true; }); return a;
@@ -20,7 +23,7 @@ async function muatFile(f) {
 // 'tekstur': pilihan warna berupa gambar, menggantikan material.map pada material yang disebut 'materialTekstur'
 async function gambarWarna(a, c) {
   if (!c.tekstur) return null; let asli; a.traverse(o => { if (o.isMesh && o.material.name === c.materialTekstur) asli = o.material.map; }); const R = {};
-  await Promise.all(c.tekstur.map(f => new T.TextureLoader().loadAsync(MODEL_DIR + f).then(t => { t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (asli) { t.channel = asli.channel; t.repeat.copy(asli.repeat); t.offset.copy(asli.offset); t.rotation = asli.rotation; } R[f] = t; }, () => console.error('[kendaraan] ' + f + ' tidak ditemukan')))); return R;
+  await Promise.all(c.tekstur.map(async f => new T.TextureLoader().loadAsync(await urlGambar(MODEL_DIR + f)).then(t => { if (/^blob/.test(t.image.src)) URL.revokeObjectURL(t.image.src); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (asli) { t.channel = asli.channel; t.repeat.copy(asli.repeat); t.offset.copy(asli.offset); t.rotation = asli.rotation; } R[f] = t; }, () => console.error('[kendaraan] ' + f + ' tidak ditemukan')))); return R;
 }
 async function muatModel(kunci, c) {
   const F = [].concat(c.file), lv = await Promise.all(F.map(f => muatFile(f).catch(e => { console.error('[kendaraan] ' + e.message); return null; }))), ada = lv.map((a, i) => a && { a, d: (c.jarakLOD || [0])[i] || 0 }).filter(Boolean); if (!ada.length) throw new Error('tidak ada file yang bisa dibaca'); ada[0].d = 0;
@@ -29,7 +32,7 @@ async function muatModel(kunci, c) {
 // daftar = kunci yang dimuat (kosong: semua). kabar(kunci) dipanggil setiap satu kendaraan siap, kabar(null) setelah semuanya selesai
 async function muatKendaraan(daftar, kabar) {
   try {
-    const r = await fetch(MODEL_DIR + 'vehicles.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('vehicles.json tidak ditemukan'); const K = await r.json(); MODEL_C = K;
+    const K = await ambilJson(MODEL_DIR + 'vehicles.json'); MODEL_C = K;
     await Promise.all((daftar || Object.keys(K)).filter(k => K[k]?.file).map(async k => { try { MODEL[k] = await muatModel(k, K[k]); kabar(k); } catch (e) { console.error('[kendaraan] ' + k + ' gagal: ' + e.message); } })); catat('terpasang: ' + Object.keys(MODEL).join(', '));
   } catch (e) { console.error('[kendaraan] ' + e.message); }
   MODEL_SIAP = true; kabar(null);

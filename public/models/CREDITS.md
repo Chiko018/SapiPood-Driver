@@ -16,3 +16,4 @@ Semua kendaraan dan gerobak berlisensi [CC BY 4.0](https://creativecommons.org/l
 ## Orang
 
 - Driver dan pelanggan: Microsoft Rocketbox Avatar Library, Copyright (c) 2020 Microsoft, lisensi MIT - https://github.com/microsoft/Microsoft-Rocketbox (jaket dan helm diubah). Teks lisensi: orang/LICENSE-Rocketbox.md
+- Bangku, gelas kopi, HP, helm, dan kardus: dibuat khusus untuk SapiPood.

@@ -51,6 +51,35 @@
    "hijau",
    "hitam",
    "putih"
+  ],
+  "fileNongkrong": "driver-nongkrong.glb",
+  "klipNongkrong": [
+   "ngobrol",
+   "ngobrol2",
+   "dengar",
+   "ketawa",
+   "main_hp",
+   "ngopi",
+   "duduk",
+   "duduk_lihat",
+   "duduk_ngobrol",
+   "duduk_ngobrol2",
+   "duduk_dengar",
+   "duduk_ketawa",
+   "duduk_main_hp",
+   "duduk_ngopi",
+   "duduk_mulai",
+   "duduk_selesai",
+   "tunggu_motor",
+   "tunggu_rxking",
+   "tunggu_soulgt",
+   "tunggu_nmax",
+   "tunggu_cub"
+  ],
+  "wajah": [
+   "hijau",
+   "hitam",
+   "biru"
   ]
  },
  "pelanggan-pria1": {
@@ -131,5 +160,20 @@
    "jalan": 1.29,
    "lari": 3.16
   }
+ },
+ "_nongkrong": "Klip santai ada di driver-nongkrong.glb (isinya klip saja, tanpa badan). Muat di belakang layar setelah game jalan, lalu putar klipnya dengan AnimationMixer pada badan driver.glb ATAU driver-jauh.glb (nama tulang sama). driver-jauh.glb tidak punya klip sendiri: pakai klip dari driver.glb dan driver-nongkrong.glb.",
+ "_duduk": "Semua klip 'duduk*': titik root = tanah tepat di tengah tempat duduk, menghadap -Z, tinggi permukaan duduk 0.455 m (pas dengan bangku.glb; tempat duduk lain harus setinggi itu). bangku.glb muat 3 orang di x = -0.55, 0, 0.55.",
+ "_dudukMulai": "'duduk_mulai' (sekali): root langsung di titik duduk, tapi badan mulai berdiri 0.46 m di depannya. Jadi sebelum diputar, driver jalan dulu ke titik 0.46 m di depan bangku, membelakangi bangku, lalu pindahkan root ke titik duduk pada frame klip mulai tanpa crossfade. 'duduk_selesai' (sekali): badan berakhir berdiri 0.42 m di depan titik duduk; setelah selesai pindahkan root 0.42 m ke depan lalu putar 'diam' tanpa crossfade.",
+ "_tunggu": "'tunggu_<motor>' (loop) = duduk di motor terparkir sambil main HP menunggu order. Cara pasang sama persis dengan 'naik_<motor>'.",
+ "_alat": "Gelas kopi dan HP muncul/hilang OTOMATIS sesuai klip (ngopi, main_hp, tunggu). Saat mulai/selesai klip itu pakai crossfade maksimal 0.15 detik.",
+ "_wajah": "Supaya driver lain tidak kembar: pasang jaket dan wajah dengan nama SAMA (jaket-hijau + wajah-hijau, dst). Material 'badan' = jaket, 'kepala' = wajah. Driver pemain = oranye, wajah bawaan. Helm dan HelmKaca disembunyikan saat duduk di bangku.",
+ "bangku": {
+  "file": "bangku.glb",
+  "tinggiDuduk": 0.455,
+  "ukuran": [
+   1.7,
+   0.455,
+   0.33
+  ]
  }
 }
