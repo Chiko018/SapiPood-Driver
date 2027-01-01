@@ -1,0 +1,527 @@
+{
+ "_catatan": "Satuan meter. Depan = sumbu -Z. Titik 0,0,0 = tanah di tengah kedua as roda. Kompresi Meshopt. 'warna' = pilihan warna sRGB untuk material 'cat' (clone dulu). Angkot dan taksi sudah bergambar, jangan diwarnai. 'bobot' = seberapa sering muncul di lalu lintas. titikDuduk/tangan/kaki perkiraan, setel halus.",
+ "motor": {
+  "file": [
+   "motor.glb",
+   "motor-sedang.glb",
+   "motor-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   20,
+   60
+  ],
+  "jariRoda": 0.26,
+  "setir": [
+   "Setang"
+  ],
+  "roda": [
+   "RodaDepan",
+   "RodaBelakang"
+  ],
+  "maksBelokDerajat": 35,
+  "bobot": 20,
+  "warna": [
+   "#BE0E12",
+   "#18181A",
+   "#E8E8E6",
+   "#1450A0",
+   "#E06A10",
+   "#6E7276"
+  ],
+  "titikDuduk": [
+   0,
+   0.7,
+   0.18
+  ],
+  "tangan": [
+   [
+    -0.29,
+    0.84,
+    -0.31
+   ],
+   [
+    0.29,
+    0.84,
+    -0.31
+   ]
+  ],
+  "kaki": [
+   [
+    -0.12,
+    0.2,
+    -0.25
+   ],
+   [
+    0.12,
+    0.2,
+    -0.25
+   ]
+  ],
+  "titikBox": [
+   0,
+   0.827,
+   0.58
+  ]
+ },
+ "avanza": {
+  "file": [
+   "avanza.glb",
+   "avanza-sedang.glb",
+   "avanza-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.31,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 18,
+  "warna": [
+   "#780810",
+   "#A9ADB1",
+   "#151517",
+   "#E4E4E2",
+   "#1D3A66",
+   "#8C7F6C"
+  ]
+ },
+ "innova": {
+  "file": [
+   "innova.glb",
+   "innova-sedang.glb",
+   "innova-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.32,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 12,
+  "warna": [
+   "#DEDEDC",
+   "#151517",
+   "#8E9296",
+   "#5B5148"
+  ]
+ },
+ "taksi": {
+  "file": [
+   "taksi.glb",
+   "taksi-sedang.glb",
+   "taksi-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.31,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 4
+ },
+ "angkot-biru": {
+  "file": [
+   "angkot-biru.glb",
+   "angkot-biru-sedang.glb",
+   "angkot-biru-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.31,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 5
+ },
+ "angkot-hijau": {
+  "file": [
+   "angkot-hijau.glb",
+   "angkot-hijau-sedang.glb",
+   "angkot-hijau-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.31,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 5
+ },
+ "angkot-merah": {
+  "file": [
+   "angkot-merah.glb",
+   "angkot-merah-sedang.glb",
+   "angkot-merah-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   25,
+   80
+  ],
+  "jariRoda": 0.31,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 30,
+  "bobot": 5
+ },
+ "rxking": {
+  "file": [
+   "rxking.glb",
+   "rxking-sedang.glb",
+   "rxking-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   20,
+   60
+  ],
+  "setir": [
+   "Setang"
+  ],
+  "roda": [
+   "RodaDepan",
+   "RodaBelakang"
+  ],
+  "maksBelokDerajat": 35,
+  "jariRoda": 0.32,
+  "bobot": 6,
+  "titikDuduk": [
+   0,
+   0.77,
+   0.25
+  ],
+  "tangan": [
+   [
+    -0.27,
+    0.98,
+    -0.24
+   ],
+   [
+    0.27,
+    0.98,
+    -0.24
+   ]
+  ],
+  "kaki": [
+   [
+    -0.18,
+    0.33,
+    0.06
+   ],
+   [
+    0.18,
+    0.33,
+    0.06
+   ]
+  ],
+  "titikBox": [
+   0,
+   0.841,
+   0.65
+  ]
+ },
+ "soulgt": {
+  "file": [
+   "soulgt.glb",
+   "soulgt-sedang.glb",
+   "soulgt-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   20,
+   60
+  ],
+  "setir": [
+   "Setang"
+  ],
+  "roda": [
+   "RodaDepan",
+   "RodaBelakang"
+  ],
+  "maksBelokDerajat": 35,
+  "jariRoda": 0.25,
+  "bobot": 14,
+  "warna": [
+   "#E8BA14",
+   "#B41014",
+   "#1448A0",
+   "#18181A",
+   "#E6E6E4"
+  ],
+  "titikDuduk": [
+   0,
+   0.74,
+   0.24
+  ],
+  "tangan": [
+   [
+    -0.28,
+    0.95,
+    -0.4
+   ],
+   [
+    0.28,
+    0.95,
+    -0.4
+   ]
+  ],
+  "kaki": [
+   [
+    -0.12,
+    0.3,
+    -0.2
+   ],
+   [
+    0.12,
+    0.3,
+    -0.2
+   ]
+  ],
+  "titikBox": [
+   0,
+   0.878,
+   0.64
+  ]
+ },
+ "_catatan_tekstur": "'tekstur' = pilihan warna lewat gambar: ganti material.map pada material yang disebut 'materialTekstur' (clone dulu materialnya). Wajib flipY=false, colorSpace=SRGBColorSpace, wrapS/wrapT=RepeatWrapping.",
+ "nmax": {
+  "file": [
+   "nmax.glb",
+   "nmax-sedang.glb",
+   "nmax-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   20,
+   60
+  ],
+  "jariRoda": 0.24,
+  "setir": [
+   "Setang"
+  ],
+  "roda": [
+   "RodaDepan",
+   "RodaBelakang"
+  ],
+  "maksBelokDerajat": 35,
+  "bobot": 10,
+  "materialTekstur": "foto",
+  "tekstur": [
+   "tekstur/nmax-merah.webp",
+   "tekstur/nmax-hitam.webp",
+   "tekstur/nmax-biru.webp",
+   "tekstur/nmax-putih.webp"
+  ],
+  "titikDuduk": [
+   0,
+   0.76,
+   0.16
+  ],
+  "tangan": [
+   [
+    -0.31,
+    0.99,
+    -0.27
+   ],
+   [
+    0.31,
+    0.99,
+    -0.27
+   ]
+  ],
+  "kaki": [
+   [
+    -0.16,
+    0.34,
+    -0.15
+   ],
+   [
+    0.16,
+    0.34,
+    -0.15
+   ]
+  ],
+  "titikBox": [
+   0,
+   0.861,
+   0.56
+  ]
+ },
+ "truk": {
+  "file": [
+   "truk.glb",
+   "truk-sedang.glb",
+   "truk-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   30,
+   90
+  ],
+  "jariRoda": 0.4,
+  "setir": [
+   "SetirKiri",
+   "SetirKanan"
+  ],
+  "roda": [
+   "RodaDepanKiri",
+   "RodaDepanKanan",
+   "RodaBelakangKiri",
+   "RodaBelakangKanan"
+  ],
+  "maksBelokDerajat": 28,
+  "bobot": 5,
+  "materialTekstur": "bodi",
+  "tekstur": [
+   "tekstur/truk-kuning.webp",
+   "tekstur/truk-hijau.webp",
+   "tekstur/truk-biru.webp",
+   "tekstur/truk-putih.webp"
+  ]
+ },
+ "gerobak": {
+  "file": [
+   "gerobak.glb",
+   "gerobak-sedang.glb",
+   "gerobak-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   15,
+   45
+  ],
+  "jenis": "properti diam di trotoar, bukan kendaraan. Sisi kaca menu (-Z) menghadap jalan.",
+  "setir": [],
+  "roda": [],
+  "bobot": 0
+ },
+ "cub": {
+  "file": [
+   "cub.glb",
+   "cub-sedang.glb",
+   "cub-jauh.glb"
+  ],
+  "jarakLOD": [
+   0,
+   20,
+   60
+  ],
+  "jariRoda": 0.285,
+  "setir": [
+   "Setang"
+  ],
+  "roda": [
+   "RodaDepan",
+   "RodaBelakang"
+  ],
+  "maksBelokDerajat": 35,
+  "bobot": 8,
+  "materialTekstur": "badan",
+  "tekstur": [
+   "tekstur/cub-hijau.webp",
+   "tekstur/cub-merah.webp",
+   "tekstur/cub-biru.webp",
+   "tekstur/cub-hitam.webp",
+   "tekstur/cub-krem.webp"
+  ],
+  "titikDuduk": [
+   0,
+   0.76,
+   0.08
+  ],
+  "tangan": [
+   [
+    -0.32,
+    0.93,
+    -0.26
+   ],
+   [
+    0.32,
+    0.93,
+    -0.26
+   ]
+  ],
+  "kaki": [
+   [
+    -0.18,
+    0.25,
+    0.05
+   ],
+   [
+    0.18,
+    0.25,
+    0.05
+   ]
+  ],
+  "titikBox": [
+   0,
+   0.799,
+   0.5
+  ]
+ },
+ "_catatan_box": "titikBox = titik tengah ALAS box pengiriman di jok belakang. Ukuran box yang pas: lebar 0.42, tinggi 0.40, panjang 0.40 meter."
+}

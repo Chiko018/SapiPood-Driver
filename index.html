@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>SapiPood Driver</title>
+<meta name="claude:search" content="Game 3D dunia terbuka di browser: pemain jadi driver ojek online yang bebas keliling kota Indonesia naik motor atau jalan kaki, memilih order makanan lewat HP, mengambil di warung, lalu mengantar ke pagar, teras, lobby hotel, atau langsung ke pelanggan. Ada peta, GPS, titik gacor, zomer, opik, dan garasi lima motor dengan pilihan warna. Open world, delivery simulator, parodi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="description" content="Game 3D driver ojol di browser. Bebas keliling kota, pilih order lewat HP, lalu antar. Game parodi.">
+<meta name="theme-color" content="#f26a1b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SapiPood">
+<meta property="og:type" content="website"><meta property="og:title" content="SapiPood Driver"><meta property="og:description" content="Game 3D driver ojol di browser. Langsung main, tanpa download. Game parodi."><meta property="og:url" content="https://chiko018.github.io/SapiPood-Driver/"><meta property="og:image" content="https://chiko018.github.io/SapiPood-Driver/public/ikon/bagikan.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="public/ikon/192.png"><link rel="apple-touch-icon" href="public/ikon/192.png"></head><body data-mode="home">
+<canvas id="c"></canvas><div id="load">Manasin motor...</div>
+<section id="home">
+ <header><svg viewBox="110 90 780 640" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(352 235) rotate(-24)" fill="#4a2117"><path d="M-15 130V20Q-50 8-50-32V-112Q-50-125-38-125T-26-112V-45H-12V-112Q-12-125 0-125T12-112V-45H26V-112Q26-125 38-125T50-112V-32Q50 8 15 20V130Z"/></g>
+<g transform="translate(648 235) rotate(24)" fill="#4a2117"><ellipse cy="-58" rx="50" ry="68"/><rect x="-15" y="-10" width="30" height="140"/></g>
+<g stroke="#4a2117" stroke-width="20"><path d="M305 350C240 290 165 300 140 335C160 405 230 430 310 415Z" fill="#ff8f1f"/><path d="M695 350C760 290 835 300 860 335C840 405 770 430 690 415Z" fill="#ff8f1f"/><path d="M700 368C750 332 790 330 818 346C795 380 750 396 700 392Z" fill="#ff9fb0" stroke="none"/><path d="M300 368C250 332 210 330 182 346C205 380 250 396 300 392Z" fill="#ff9fb0" stroke="none"/>
+<path d="M330 275H670Q692 275 695 297L722 590Q726 640 676 640H324Q274 640 278 590L305 297Q308 275 330 275Z" fill="#ff8f1f"/></g>
+<path d="M332 285H480C500 340 480 450 400 470C350 480 320 470 300 458L315 299Q317 285 332 285Z" fill="#fff"/>
+<path d="M711 585L702 470C665 470 645 520 672 560C685 580 700 588 711 585Z" fill="#fff"/>
+<circle cx="402" cy="405" r="34" fill="#4a2117"/><circle cx="392" cy="393" r="11" fill="#fff"/>
+<circle cx="598" cy="405" r="34" fill="#4a2117"/><circle cx="588" cy="393" r="11" fill="#fff"/>
+<path d="M468 628V668Q468 704 504 704T540 668V628Z" fill="#f0475f" stroke="#4a2117" stroke-width="16"/>
+<rect x="312" y="478" width="376" height="164" rx="80" fill="#ff9fb0" stroke="#4a2117" stroke-width="20"/>
+<ellipse cx="422" cy="535" rx="19" ry="25" fill="#4a2117"/><ellipse cx="578" cy="535" rx="19" ry="25" fill="#4a2117"/><path d="M420 590Q500 630 580 590" fill="none" stroke="#4a2117" stroke-width="15"/></g></svg><h1>SapiPood<small>Driver</small></h1></header>
+ <div id="garasi" class="papan">
+  <div class="dompet"><b id="gU"></b><span id="gH"></span></div>
+  <h2 id="gN"></h2>
+  <button id="gGo" class="pri">Mulai narik</button>
+  <div class="menu"><button id="gG">Garasi</button><button id="gT">Perlengkapan</button><button id="gK">Kamus ojol</button><button id="gC">Kredit</button><button id="gF" hidden>Layar penuh</button></div>
+  <footer>Game parodi. Tidak berafiliasi dengan Shopee, aplikasi ojol, atau merek motor mana pun.</footer>
+ </div>
+ <div id="bengkel" class="papan" hidden>
+  <h2>Garasi</h2>
+  <div id="bM" role="group" aria-label="Pilih motor"></div>
+  <p id="gD"></p><div id="gS"></div>
+  <div class="warna"><div id="bW" role="group" aria-label="Pilih warna"></div><span id="bWn"></span></div>
+  <button id="bOk" class="pri">Pakai motor ini</button>
+ </div>
+</section>
+<div id="omong" aria-live="off"></div>
+<section id="hud">
+ <div id="setir" role="application" aria-label="Jalan kaki"><div id="pad"><i></i></div></div>
+ <div id="panah" role="group" aria-label="Setir"><button id="bKiri" aria-label="Belok kiri"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="bKanan" aria-label="Belok kanan"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div id="top" class="chip"><b id="uang"></b><span id="poin"></span><div class="bars"><div><span>Bensin</span><em><i id="vBensin"></i></em></div><div><span>Bodi</span><em><i id="vBodi"></i></em></div><div><span>Gacor</span><em><i id="vGacor"></i></em></div></div></div>
+ <div id="nav"><canvas id="mini" role="img" aria-label="Peta kecil, ketuk untuk peta besar"></canvas><button id="bPause" aria-label="Jeda dan setelan"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div>
+ <div id="tengah"><div id="belok" hidden><svg id="bI" data-i="lurus" viewBox="0 0 24 24" aria-hidden="true"><path class="lurus arah" d="M12 21V4M5 11L12 4L19 11"/><path class="kiri" d="M18 21V9H5M10 3.500L4.500 9L10 14.500"/><path class="kanan" d="M6 21V9H19M14 3.500L19.500 9L14 14.500"/><path class="putar" d="M18 21V10A5.500 5.500 0 0 0 7 10V19M2.500 14.500L7 19L11.500 14.500"/><path class="tiba" d="M12 21S5 14 5 9A7 7 0 0 1 19 9C19 14 12 21 12 21ZM12 9V9.100"/></svg><b id="bJ"></b><span id="bS"></span><small id="bR"></small><p id="bT"></p><em id="bP"><i></i></em></div>
+ <div id="misi"></div><div id="zo" class="bad" hidden></div><button id="chat" hidden><span id="chatN"></span><b>Balas: OTW</b></button>
+ <div id="tenaga" class="chip" hidden><span>Kamu</span><em><i></i></em><span>Lawan</span><em><i class="lo"></i></em></div>
+ <div id="toast" role="status" hidden><b></b><i hidden></i><span></span></div></div>
+ <div id="aksi"><button id="bJaket" hidden></button><button id="bSapa" hidden></button><button id="act" class="pri" hidden></button></div>
+ <div id="ctl"><output><b id="spd">0</b> km/j</output><button id="bHp">HP<sup id="hpN" hidden></sup></button></div>
+ <button id="bRem">Rem</button><button id="bGas">Gas</button>
+</section>
+<section id="hp" hidden><header><span id="hpJ"></span><b>SapiPood Driver</b><button id="hpX" aria-label="Tutup HP">Tutup</button></header><div class="st"><div><b id="hpU"></b><span id="hpP"></span></div><button id="hpOn"></button></div><div id="hpSw"><button id="hpAu" role="switch" aria-checked="false"><span><b>Auto bid</b>Ongkos termahal</span><i>Mati</i></button><button id="hpPk" role="switch" aria-checked="false"><span><b>Paket</b>Plus antar paket</span><i>Mati</i></button></div><nav id="hpTab"><button data-t="order">Orderan</button><button data-t="bawa">Dibawa</button><button data-t="peta">Peta</button></nav><div id="hpB"></div><div id="peta" hidden><canvas id="pc"></canvas><p>Ketuk jalan buat pasang tujuan GPS.</p><p class="lg"><span style="--c:#1f9a52">Makanan</span><span style="--c:#0a8f9c">Paket</span><span style="--c:#ff8a00">Titik gacor</span><span style="--c:#e0202c">Zomer</span><span style="--c:#12843f">B bensin</span><span style="--c:#0b5cbf">S servis</span><span style="--c:#7a3e18">K kopi</span><span style="--c:#7b2b8a">H kos</span></p></div></section>
+<div id="kilat"></div>
+<section id="sheet" hidden><div><h2 id="sh"></h2><div id="sb"></div><div id="sf"></div></div></section>
+<script src="three.min.js"></script><script src="orang.js"></script><script src="gltf.js"></script><script src="suara.js"></script><script src="tekstur.js"></script>
+<script>
+// tunggu huruf dulu (paling lama 2 detik) karena dipakai di papan toko
+Promise.race([document.fonts?.load('800 40px "Baloo 2"'), new Promise(r => setTimeout(r, 2000))]).catch(() => {}).then(() => Promise.all(Object.entries(TEKSTUR).map(([k, v]) => { const i = new Image(); i.src = v; (window.TX ||= {})[k] = i; return i.decode(); }))).then(() => ['bahan.js', 'models.js', 'manusia.js', 'pemuat.js', 'tokoh.js', 'mesin.js', 'city.js', 'lalin.js', 'game.js'].forEach(f => { const s = document.createElement('script'); s.src = f; s.async = false; document.body.append(s); }));
+</script>
+</body></html>

@@ -1,0 +1,135 @@
+{
+ "_catatan": "Satuan meter, depan = sumbu -Z, titik 0,0,0 = telapak kaki. Kompresi Meshopt. Semua SkinnedMesh: gunakan SkeletonUtils.clone untuk memperbanyak, frustumCulled=false.",
+ "_naik": "Klip 'naik_<motor>' sudah memuat posisi duduk, tangan, dan kaki yang pas untuk tiap motor. Jadikan driver ANAK dari root motor di posisi 0,0,0 tanpa rotasi, lalu putar klipnya. JANGAN digeser dan jangan memakai titikDuduk lagi. Nama <motor> sama dengan kunci di vehicles.json.",
+ "_berdiri": "'diam' (loop), 'jalan' (loop, di tempat), 'lari' (loop, di tempat), 'melambai' (sekali).",
+ "_paket": "'bawa_diam' (loop) dan 'bawa_jalan' (loop) serta 'bawa_lari' (loop) = memegang kardus. 'serah' (1 detik, sekali, clampWhenFinished) = menyodorkan kardus. 'terima' (1 detik, sekali) = menarik kardus ke badan. Kardus sudah ada di dalam model dan muncul/hilang OTOMATIS sesuai klip, jangan diatur manual.",
+ "_serahTerima": "Pemberi dan penerima berdiri berhadapan, jarak root 1.05 m. Pemberi: bawa_diam > serah > diam. Saat 'serah' selesai, pada frame yang sama penerima: diam > terima > bawa_diam > bawa_jalan. Pergantian klip serah/terima tanpa crossfade supaya kardus tidak dobel.",
+ "_helm": "Pelanggan: sembunyikan node 'Helm' dan 'HelmKaca' (visible=false). Driver: helm tetap dipakai.",
+ "_warna": "Ganti material.map: 'badan' memakai tekstur/jaket-*.webp (hanya driver), 'helm' memakai tekstur/helm-*.webp. Clone material dulu, flipY=false, colorSpace=SRGBColorSpace.",
+ "jarakLOD": [
+  0,
+  25
+ ],
+ "kardus": {
+  "file": "kardus.glb",
+  "ukuran": [
+   0.34,
+   0.24,
+   0.24
+  ],
+  "guna": "tumpukan di gudang, toko, dan depan rumah. Titik 0,0,0 = alas."
+ },
+ "driver": {
+  "file": [
+   "driver.glb",
+   "driver-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "bawa_diam",
+   "bawa_jalan",
+   "bawa_lari",
+   "serah",
+   "terima",
+   "naik_motor",
+   "naik_rxking",
+   "naik_soulgt",
+   "naik_nmax",
+   "naik_cub"
+  ],
+  "jaket": [
+   "oranye",
+   "hijau",
+   "hitam",
+   "biru"
+  ],
+  "helm": [
+   "oranye",
+   "hijau",
+   "hitam",
+   "putih"
+  ]
+ },
+ "pelanggan-pria1": {
+  "file": [
+   "pelanggan-pria1.glb",
+   "pelanggan-pria1-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "bawa_diam",
+   "bawa_jalan",
+   "bawa_lari",
+   "serah",
+   "terima"
+  ]
+ },
+ "pelanggan-pria2": {
+  "file": [
+   "pelanggan-pria2.glb",
+   "pelanggan-pria2-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "bawa_diam",
+   "bawa_jalan",
+   "bawa_lari",
+   "serah",
+   "terima"
+  ]
+ },
+ "pelanggan-wanita1": {
+  "file": [
+   "pelanggan-wanita1.glb",
+   "pelanggan-wanita1-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "bawa_diam",
+   "bawa_jalan",
+   "bawa_lari",
+   "serah",
+   "terima"
+  ]
+ },
+ "pelanggan-wanita2": {
+  "file": [
+   "pelanggan-wanita2.glb",
+   "pelanggan-wanita2-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "bawa_diam",
+   "bawa_jalan",
+   "bawa_lari",
+   "serah",
+   "terima"
+  ]
+ },
+ "_kecepatan": "Kecepatan asli klip dalam m/s ada di 'kecepatan'. Gerakkan root dengan kecepatan itu, atau set action.timeScale = kecepatanRoot / kecepatanKlip (batasi 0.8 sampai 1.25). Di bawah 2.1 m/s pakai 'jalan', di atasnya pakai 'lari'. JANGAN mempercepat 'jalan' supaya terlihat lari. Pindah jalan <-> lari dengan crossFadeTo 0.2 detik dan warp=true.",
+ "kecepatan": {
+  "pria": {
+   "jalan": 1.4,
+   "lari": 3.07
+  },
+  "wanita": {
+   "jalan": 1.29,
+   "lari": 3.16
+  }
+ }
+}
