@@ -2,7 +2,7 @@
 // Janji utamanya: dua kendaraan tidak pernah saling tembus. Tiap langkah dicek dengan kotak badan kendaraan, kalau bakal kena, langkahnya batal.
 // Letak menyamping (ox) dihitung dari tengah lajur, positif = ke kiri (trotoar). Tengah lajur 2,5 m dari garis tengah jalan.
 function buatLalin(D) {
-const { rand, pick, clamp, hyp, norm, scene, cam, motorK, mobilK, angkotK, buat, hapus, beep, hump, tabrak } = D; let G, jauh, nCar;
+const { rand, pick, clamp, hyp, norm, scene, cam, motorK, mobilK, angkotK, buat, hapus, beep, hump, tabrak } = D; let G, jauh, nCar, pusat, pilih;
 const CARS = [], DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], HENTI = 9; // HENTI = jarak garis berhenti dari tengah perempatan
 let lalinT = 0, BOBOT = [];
 function garis(a, b, d) { const A = [a * PT, b * PT], B = [(a + d[0]) * PT, (b + d[1]) * PT], lx = d[1] * 2.5, lz = -d[0] * 2.5; return { t: 'l', a: [A[0] + d[0] * HENTI + lx, A[1] + d[1] * HENTI + lz], b: [B[0] - d[0] * HENTI + lx, B[1] - d[1] * HENTI + lz], len: PT - HENTI * 2, n: [a + d[0], b + d[1]], d, id: a + ',' + b + '>' + (a + d[0]) + ',' + (b + d[1]) }; }
@@ -64,13 +64,15 @@ function bolehMasuk(o) {
 const kosongSamping = (o, tj) => lihat(o, tj, 11).s > 9 && !HALANG.some(c => { if (c === o) return false; const dx = c.x - o.x, dz = c.z - o.z, f = dx * o.fx + dz * o.fz, s = dx * o.fz - dz * o.fx; return Math.sign(s) === Math.sign(tj - o.ox) && Math.abs(s) < o.w + c.w + Math.abs(tj - o.ox) && f < 2 && f > -(o.l + c.l + 1 + Math.max(0, c.v - o.v) * 2); });
 // ---------- kemunculan: jenisnya menurut 'bobot', jauh dari pandangan pemain
 function aturLalin() { BOBOT = modelAda(k => MODEL[k].c.bobot > 0 && (k === 'truk' || motorK(k) || mobilK(k) || angkotK(k))); }
+// menu: batas gambar dihitung pas dari lensa kameranya, supaya kendaraan tidak lama berputar di luar gambar
+const diGambar = (x, z) => { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z, d = hyp(dx, dz) || 1, a = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect); return (-dx * e[8] - dz * e[10]) / d > Math.cos(a + .14) * hyp(e[8], e[10]); };
 const diLayar = (x, z) => { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z, d = hyp(dx, dz) || 1; return (-dx * e[8] - dz * e[10]) / d > .45; };
 function spawnCar(awal) {
   const jau = Math.min(185, jauh + 15); for (let q = 0; q < 10; q++) {
-    const a = clamp(Math.round(G.x / PT + rand(-1.9, 1.9)), 0, NB), b = clamp(Math.round(G.z / PT + rand(-1.9, 1.9)), 0, NB), d = pick(DIRS); if (a + d[0] < 0 || a + d[0] > NB || b + d[1] < 0 || b + d[1] > NB) continue;
-    const k = pilihBobot(BOBOT), mt = motorK(k), type = mt ? (k !== 'rxking' && k !== 'cub' && Math.random() < .25 ? 'emak' : 'pemotor') : angkotK(k) ? 'angkot' : k === 'truk' ? 'truk' : 'mobil', { l, w, h } = MODEL[k].ud, tepi = mt && Math.random() < .6, ox = mt ? (tepi ? rand(1.2, 1.45) : rand(-.7, .1)) : type === 'truk' ? -.5 : rand(-.42, -.28);
+    const d = pick(DIRS), m = pusat && pick(awal ? [0, 1, 1, 1] : [1, 1, 1, 2]), a = pusat ? pusat[0] - d[0] * m : clamp(Math.round(G.x / PT + rand(-1.9, 1.9)), 0, NB), b = pusat ? pusat[1] - d[1] * m : clamp(Math.round(G.z / PT + rand(-1.9, 1.9)), 0, NB); if (a + d[0] < 0 || a + d[0] > NB || b + d[1] < 0 || b + d[1] > NB) continue;
+    const k = pilih ? pilih(BOBOT) : pilihBobot(BOBOT); if (!k) return; const mt = motorK(k), type = mt ? (k !== 'rxking' && k !== 'cub' && Math.random() < .25 ? 'emak' : 'pemotor') : angkotK(k) ? 'angkot' : k === 'truk' ? 'truk' : 'mobil', { l, w, h } = MODEL[k].ud, tepi = mt && Math.random() < .6, ox = mt ? (tepi ? rand(1.2, 1.45) : rand(-.7, .1)) : type === 'truk' ? -.5 : rand(-.42, -.28);
     const o = { type, kunci: k, mt, v: 0, sp: rand(...{ pemotor: [8, 11], emak: [6, 8], mobil: [7, 9.5], angkot: [6, 8], truk: [5, 6.5] }[type]), seg: garis(a, b, d), ox, ox0: ox, tuju: ox, l: mt ? 1.06 : l, w: mt ? .42 : w, tg: h, stuck: 0, tunggu: 0, stop: rand(2, 9), sl: 0 };
-    o.seg.next = belok(o.seg, tepi); o.u = rand(o.l + 2, o.seg.len - o.l - 10); pose(o, 0, ox, o); const D = hyp(o.x - G.x, o.z - G.z); if (D > jau || D < (awal ? 16 : diLayar(o.x, o.z) ? Math.min(jau - 12, 128) : 48)) continue; if (dekat(o, 14).some(c => kena(o, o.l + 5, o.w, c, c.l, c.w, .3))) continue;
+    o.seg.next = belok(o.seg, tepi); o.u = rand(o.l + 2, o.seg.len - o.l - 10); pose(o, 0, ox, o); const D = hyp(o.x - G.x, o.z - G.z); if (D > jau || D < (awal ? 16 : pusat ? diGambar(o.x, o.z) ? 125 : 24 : diLayar(o.x, o.z) ? Math.min(jau - 12, 128) : 48)) continue; if (dekat(o, 14).some(c => kena(o, o.l + 5, o.w, c, c.l, c.w, .3))) continue;
     o.h = Math.atan2(-o.fz, o.fx); o.g = buat(type, k); if (!o.g) return; o.jk = o.g.userData.jk || 'c'; o.kd = o.g.userData.kd || o.g.userData; o.v = o.sp * .8; o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.h; scene.add(o.g); CARS.push(o); HALANG.push(o); return o;
   }
 }
@@ -78,10 +80,11 @@ const lalinKosong = () => CARS.splice(0).forEach(o => hapus(o.g));
 // blokir yang wajar disalip: angkot menepi, motor pemain yang diparkir, atau kendaraan yang habis ditabrak
 const mogok = c => c.pemain ? PM.diamT > 1.5 : c.tepi || c.diam > 0;
 function carStep(dt) {
-  ({ G, jauh, nCar } = D.kini());
+  ({ G, jauh, nCar, pusat, pilih } = D.kini());
   lalinT += dt; lampuStep(); if (Math.abs(G.v) < .5 || G.foot) PM.diamT = (PM.diamT || 0) + dt; halang(); if (MODEL_SIAP && BOBOT.length) { if (G.t < 1) for (let i = 0; i < 60 && CARS.length < nCar; i++) spawnCar(1); else if (CARS.length < nCar) spawnCar(); }
   for (let i = CARS.length; i--;) {
     const o = CARS[i], D = hyp(o.x - G.x, o.z - G.z); if (D > Math.min(210, jauh + 45) || (o.stuck > 12 && D > 40 && !diLayar(o.x, o.z)) || (o.stuck > 30 && D > 60) || (o.lamaDiam > 50 && D > 30 && !diLayar(o.x, o.z))) { hapus(o.g); CARS.splice(i, 1); continue; }
+    if (pusat && D > 24 && (o.x - G.x) * o.fx + (o.z - G.z) * o.fz > 0 && (D > 135 || !diGambar(o.x, o.z))) { hapus(o.g); CARS.splice(i, 1); continue; } // sudah menjauh dan keluar dari gambar menu
     const S = o.seg, lurus = S.t === 'l', sisa = lurus ? S.len - o.u : 0, ds = sisa - o.l - .25, am = o.mt ? 3.2 : o.type === 'truk' ? 1.5 : 2.3; let tv = o.sp, tahan = 0; const mk = o.type === 'truk' ? 3.8 : o.mt ? 5.5 : 4.8;
     if (!lurus && S.sisi) tv = Math.min(tv, mk); if (lurus && S.next.sisi) tv = Math.min(tv, Math.sqrt(mk * mk + 2 * 2.2 * sisa));
     if (o.diam > 0) { o.diam -= dt; tv = 0; tahan = 1; }

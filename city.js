@@ -66,8 +66,8 @@ const City = (() => {
   ].map(([type, name, sub, menu, i, j, side, jenis = 'warteg']) => ({ type, name, sub, menu, i, j, side, jenis: type === 'resto' ? jenis : type }));
 
   // tempat nongkrong: [tipe, nama, tulisan kecil, blok i, blok j, sisi]. Letaknya di rumput tepi jalan
-  const NONGKRONG = [['ronda', 'POS RONDA RT 07', 'Siskamling - Tamu Wajib Lapor', 1, 2, 2], ['warkop', 'WARKOP KANG ASEP', 'Kopi - Mie Rebus - Gorengan', 5, 5, 2], ['warkop', 'WARKOP TEH YUYUN', 'Kopi - Mie Rebus - Curhat', 7, 2, 2], ['pangkalan', 'PANGKALAN ALUN-ALUN', 'Semua jaket boleh ngaso', 3, 3, 0], ['pangkalan', 'PANGKALAN KIDUL', 'Semua jaket boleh ngaso', 7, 7, 2]]
-    .map(([tipe, name, sub, i, j, side]) => { const t = tf((i + .5) * PT, (j + .5) * PT, side * Math.PI / 2), cx = 36.9, cz = 12.6, a = t.p(cx, 0, cz), b = t.p(45, 0, cz); return { tipe, name, sub, i, j, side, t, cx, cz, jalur: 45.7 - cx, hx: a[0], hz: a[2], x: b[0], z: b[2], a: t.a }; }), dekatN = (x, z, r) => NONGKRONG.some(p => Math.hypot(p.hx - x, p.hz - z) < r);
+  const NONGKRONG = [['ronda', 'POS RONDA RT 07', 'Siskamling - Tamu Wajib Lapor', 3, 3, 0, 25], ['warkop', 'WARKOP KANG ASEP', 'Kopi - Mie Rebus - Gorengan', 5, 5, 2], ['warkop', 'WARKOP TEH YUYUN', 'Kopi - Mie Rebus - Curhat', 7, 2, 2], ['pangkalan', 'PANGKALAN TAMAN', 'Semua jaket boleh ngaso', 1, 2, 2], ['pangkalan', 'PANGKALAN KIDUL', 'Semua jaket boleh ngaso', 7, 7, 2]]
+    .map(([tipe, name, sub, i, j, side, cz = 12.6]) => { const t = tf((i + .5) * PT, (j + .5) * PT, side * Math.PI / 2), cx = 36.9, a = t.p(cx, 0, cz), b = t.p(45, 0, cz); return { tipe, name, sub, i, j, side, t, cx, cz, jalur: 45.7 - cx, hx: a[0], hz: a[2], x: b[0], z: b[2], a: t.a }; }), dekatN = (x, z, r) => NONGKRONG.some(p => Math.hypot(p.hx - x, p.hz - z) < r);
 
   // ---------- bangun semua blok
   const root = new T.Group(), blocks = [], spots = [], pohonG = [], decor = [];

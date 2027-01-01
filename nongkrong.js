@@ -122,11 +122,11 @@ function buatNongkrong(d) {
   // pemain ikut ngobrol: bertanya, lalu dijawab dengan info yang benar
   function tanya(p, f) { const L = duduk(p); if (!L.length) return false; const b = pick(L), i = d.info(p); mulaiObrol(p, ['a:' + pick(OBROLAN.tanya), 'b:' + i.teks], 'aku', b); p.ob.selesai = () => f(i); return true; }
   function step(dt) {
-    if (!siap) return; const G = d.kini().G, me = G.foot || G;
+    if (!siap) return; const { G, batas = 9 } = d.kini(), me = G.foot || G;
     for (const p of TEMPAT) {
-      const D = hyp(p.x - me.x, p.z - me.z); if (D > C.jarakTampil + 25) { if (p.aktif) { while (p.orang.length) buang(p.orang[0]); p.aktif = 0; p.ob = null; } continue; } if (!p.aktif) { if (D > C.jarakTampil) continue; p.aktif = 1; const n = Math.round(rand(C.temanMin, C.temanMaks)); for (let i = 0; i < n; i++) baru(p); p.tOrder = acak(C.jedaOrderTeman); }
+      const D = hyp(p.x - me.x, p.z - me.z); if (D > C.jarakTampil + 25) { if (p.aktif) { while (p.orang.length) buang(p.orang[0]); p.aktif = 0; p.ob = null; } continue; } if (!p.aktif) { if (D > C.jarakTampil) continue; p.aktif = 1; const n = Math.min(batas, Math.round(rand(C.temanMin, C.temanMaks))); for (let i = 0; i < n; i++) baru(p); p.tOrder = acak(C.jedaOrderTeman); }
       for (const n of [...p.orang]) langkahN(n, dt); if (D < 32) obrolStep(p, dt);
-      const ada = p.orang.filter(n => n.st === 'duduk' || n.st === 'tunggu'), bakal = p.orang.filter(n => !/pergi|mundur|naik|keMotor|bangun/.test(n.st)).length; if ((p.tOrder -= dt) < 0) { p.tOrder = acak(C.jedaOrderTeman); if (bakal > C.temanMin - 1 && !(p.ob && p.ob.a === 'aku')) { const b = ada.filter(n => !terhalang(p, n.pk)); if (b.length) berangkat(pick(b)); else p.tOrder = 6; } } if ((p.tBaru -= dt) < 0) { p.tBaru = acak(C.jedaTemanBaru); if (bakal < C.temanMaks && (bakal < C.temanMin || Math.random() < .6)) baru(p, 1); }
+      const ada = p.orang.filter(n => n.st === 'duduk' || n.st === 'tunggu'), bakal = p.orang.filter(n => !/pergi|mundur|naik|keMotor|bangun/.test(n.st)).length; if ((p.tOrder -= dt) < 0) { p.tOrder = acak(C.jedaOrderTeman); if (bakal > C.temanMin - 1 && !(p.ob && p.ob.a === 'aku')) { const b = ada.filter(n => !terhalang(p, n.pk)); if (b.length) berangkat(pick(b)); else p.tOrder = 6; } } if ((p.tBaru -= dt) < 0) { p.tBaru = acak(C.jedaTemanBaru); if (p.orang.length < batas && bakal < C.temanMaks && (bakal < C.temanMin || Math.random() < .6)) baru(p, 1); }
     }
   }
   // motor yang parkir tidak bisa ditembus
