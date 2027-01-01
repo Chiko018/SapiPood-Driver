@@ -79,25 +79,7 @@ function cowLogo(g, x, y, s) {
 // ---------- manusia
 // Jaket: warna, garis reflektor, dan logo dihitung dari koordinat badan berdiri (aRest),
 // jadi tetap menempel di pose apa pun.
-const LOGO_T = tex(512, 512, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#fff6e6'; g.beginPath(); g.roundRect(18, 18, 476, 476, 90); g.fill(); cowLogo(g, 256, 215, .5); g.fillStyle = '#4a2117'; g.textAlign = 'center'; fitText(g, 'SapiPood', 256, 446, 420, 108); });
-const DADA_T = tex(512, 160, (g, w, h) => { g.clearRect(0, 0, w, h); cowLogo(g, 80, 84, .19); g.fillStyle = '#fff6e6'; g.textAlign = 'center'; fitText(g, 'SapiPood', 325, 108, 340, 92); });
-function cloth(c, o = {}) {
-  const m = new T.MeshStandardMaterial({ color: c, roughness: .8, side: T.DoubleSide });
-  m.userData = { band: { value: o.band ? 1 : 0 }, yoke: { value: new T.Color(o.yoke || c) } };
-  if (o.band) m.onBeforeCompile = s => { Object.assign(s.uniforms, { uBand: m.userData.band, uYoke: m.userData.yoke, uLogo: { value: LOGO_T }, uDada: { value: DADA_T } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest;varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aRest;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;uniform float uBand;uniform vec3 uYoke;uniform sampler2D uLogo,uDada;').replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 base=diffuseColor.rgb;float az=abs(vL.z);float yk=smoothstep(1.318,1.322,vL.y)*step(az,.34);
-      base=mix(base,uYoke,max(yk,smoothstep(.43,.433,az)));
-      float bd=step(abs(vL.y-1.305),.012)*step(az,.30)+step(abs(az-.415),.011);base=mix(base,vec3(.84,.87,.83),min(bd,1.));
-      base=mix(base,uYoke,smoothstep(.012,.0,abs(vL.z))*step(0.,vL.x)*.85);
-      if(vL.x<-.01&&az<.16){vec2 u=vec2(-vL.z/.25+.5,(vL.y-1.005)/.27);u.x=1.-u.x;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(uLogo,u);base=mix(base,q.rgb,q.a);}}
-      if(vL.x>.01){vec2 u=vec2((-.016-vL.z)/.162,(vL.y-1.200)/.055);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 q=texture2D(uDada,u);base=mix(base,q.rgb,q.a);}}
-      diffuseColor.rgb=mix(diffuseColor.rgb,base,uBand);`); };
-  return m;
-}
-const SKIN = mat('#b67a52', .62), SKIN2 = mat('#c68d66', .6), EYE = mat('#f2efe8', .2), HAIR = mat('#14100e', .7), SHOE = mat('#1c1c20', .7);
-const IRIS = mat('#1b0f0a', .15);
+const SKIN2 = mat('#c68d66', .6);
 const VISOR = new T.MeshStandardMaterial({ color: '#223', roughness: .05, metalness: .4, transparent: true, opacity: .38, side: 2, depthWrite: false, envMapIntensity: 2 });
 const HELM_T = tex(256, 256, g => { g.clearRect(0, 0, 256, 256); g.fillStyle = '#fff6e6'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); cowLogo(g, 128, 132, .265); });
 const HELM_M = new T.MeshStandardMaterial({ map: HELM_T, transparent: true, roughness: .25, polygonOffset: true, polygonOffsetFactor: -2 });

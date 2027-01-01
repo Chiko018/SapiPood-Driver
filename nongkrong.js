@@ -71,7 +71,7 @@ const OBROLAN = {
 };
 
 function buatNongkrong(d) {
-  const C = orderConfig.nongkrong, { rand, pick, clamp, hyp, norm, scene, cam, CARS, balon } = d, TEMPAT = City.NONGKRONG, LOOK = [{ jaket: 'hijau', helm: 'hijau' }, { jaket: 'hitam', helm: 'hitam' }, { jaket: 'biru', helm: 'putih' }], V = { jalan: 1.4 }, acak = r => rand(r[0], r[1]);
+  const C = orderConfig.nongkrong, { rand, pick, clamp, hyp, norm, scene, CARS, balon } = d, TEMPAT = City.NONGKRONG, LOOK = [{ jaket: 'hijau', helm: 'hijau' }, { jaket: 'hitam', helm: 'hitam' }, { jaket: 'biru', helm: 'putih' }], V = { jalan: 1.4 }, acak = r => rand(r[0], r[1]);
   let siap = false; for (const p of TEMPAT) { p.orang = []; p.aktif = 0; p.tOrder = acak(C.jedaOrderTeman); p.tBaru = 4; p.tObrol = 2; p.ob = null; p.look = 0; const t = p.t, L = (x, z) => { const v = t.p(p.cx + x, 0, p.cz + z); return [v[0], v[2]]; }; p.L = L; p.H = h => h + t.a; p.kursi = BANGKU_T[p.tipe].flatMap(([x, z, h]) => [-.55, 0, .55].map(u => ({ x: x + Math.sin(h) * u, z: z + Math.cos(h) * u, h }))); p.kursiKu = p.kursi[1]; p.parkir = [0, 1, 2, 3].map(i => ({ x: 1.0, z: 4.05 + i * .86, h: Math.PI, oleh: null })); }
   async function muat() { // dipanggil setelah kendaraan selesai dimuat
     const [B, bk, kl] = await Promise.all([bahanBangunan(), ambilBerkas(MODEL_DIR + DIR_O + ORANG_J.bangku.file).then(bacaGlb), ambilBerkas(MODEL_DIR + DIR_O + ORANG_J.driver.fileNongkrong).then(bacaGlb)]); BANGKU = bk.scene; BANGKU.traverse(o => o.isMesh && (o.castShadow = o.receiveShadow = true)); for (const lv of TOKOH.driver.lv) for (const k of kl.animations) lv.klip[k.name] = k;

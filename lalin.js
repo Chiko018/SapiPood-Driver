@@ -35,9 +35,8 @@ function lihat(o, tj, H, L = dekat(o, H + 7)) {
 // ---------- lampu merah: satu dari dua perempatan, selang-seling. Dua arah bergantian
 const SIKLUS = 23, adaLampu = (a, b) => a > 0 && b > 0 && a < NB && b < NB && (a + b) % 2 === 0;
 function warnaLampu(a, b, tegak) { const s = (lalinT + (a * 7 + b * 4) + (tegak ? 0 : SIKLUS / 2)) % SIKLUS; return s < 8 ? 'h' : s < 10 ? 'k' : 'm'; }
-let BULAT, BULAT_I = [], lampuT = 0; function buatLampu() {
+let BULAT, BULAT_I = []; function buatLampu() {
   const g = new City.geo(), I = City.tf(0, 0, 0), C = '#33373b', k = '#17181a', garisG = new City.geo(), d2 = new T.Object3D(); // depan lampu = -x (menghadap pengendara yang datang)
-  const pipa = (a, b, r, c) => g.add(I, tube(a, b, r, mat(c)).geometry, c); // tube sudah terpasang di tempatnya
   const t1 = (x, y, z, w, h, d, c) => g.box(I, x, y, z, w, h, d, c); t1(0, 0, 0, .34, .25, .34, '#8d8b85'); for (let i = 0; i < 6; i++) t1(0, .25 + i * .3, 0, .15, .3, .15, i % 2 ? '#e8b91a' : '#1d1e20'); t1(0, 2.05, 0, .12, 3.5, .12, C); t1(0, 5.4, 1.75, .09, .09, 3.6, C); t1(0, 4.95, .4, .05, .5, .05, C);
   const kepala = [[-.1, 4.72, 3.1, 1], [-.14, 2.45, 0, .8]]; for (const [x, y, z, s] of kepala) { t1(x, y, z, .2 * s, 1.16 * s, .4 * s, k); t1(x + .1 * s, y - .06 * s, z, .03, 1.28 * s, .52 * s, '#23262a'); for (let i = 0; i < 3; i++) t1(x - .17 * s, y + (.32 + i * .36) * s, z, .16 * s, .025, .3 * s, k); }
   const S = []; for (let a = 1; a < NB; a++) for (let b = 1; b < NB; b++) if (adaLampu(a, b)) for (const d of DIRS) S.push({ a, b, d, x: a * PT - d[0] * 8.9 + d[1] * 5.55, z: b * PT - d[1] * 8.9 - d[0] * 5.55, r: Math.atan2(-d[1], d[0]) });
@@ -57,7 +56,7 @@ function bolehMasuk(o) {
     else if (Math.abs(c.v) < 1.2 && !(c.seg?.id === o.seg.id && Math.abs(c.ox - o.ox) < .5)) { const m = jeda(o, c); for (const p of J) if (kena(p, o.l, o.w, c, c.l, c.w, m)) return 0; }
     if (c.pesan && c.v < 1 && c.pesan.ke === o.seg.next.next.id && c.pesan.dari === o.seg.id) return 0; // ujungnya macet
     if (!c.pesan && !adaLampu(a, b) && c.seg?.t === 'l' && c.seg.n.join() === id && c.seg.id !== o.seg.id && c.tunggu - o.tunggu > 1.5 && c.tunggu < 9 && c.J && potong(o, J, c, c.J, 0)) return 0; } // yang datang duluan, jalan duluan
-  const last = J.at(-1); for (const c of L) if (Math.abs(c.v) < 1.2) for (let i = J.length - 5; i < J.length; i++) if (kena(J[i], o.l + .5, o.w, c, c.l, c.w)) return 0;
+  for (const c of L) if (Math.abs(c.v) < 1.2) for (let i = J.length - 5; i < J.length; i++) if (kena(J[i], o.l + .5, o.w, c, c.l, c.w)) return 0;
   o.pesan = { id, dari: o.seg.id, ke: o.seg.next.next.id, ox: o.ox, J, s: 0, tot: o.seg.len - o.u + o.seg.next.len + o.l + .7 }; return 1;
 }
 // lajur di samping kosong, termasuk motor yang sedang menyusul dari belakang
@@ -65,8 +64,9 @@ const kosongSamping = (o, tj) => lihat(o, tj, 11).s > 9 && !HALANG.some(c => { i
 // ---------- kemunculan: jenisnya menurut 'bobot', jauh dari pandangan pemain
 function aturLalin() { BOBOT = modelAda(k => MODEL[k].c.bobot > 0 && (k === 'truk' || motorK(k) || mobilK(k) || angkotK(k))); }
 // menu: batas gambar dihitung pas dari lensa kameranya, supaya kendaraan tidak lama berputar di luar gambar
-const diGambar = (x, z) => { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z, d = hyp(dx, dz) || 1, a = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect); return (-dx * e[8] - dz * e[10]) / d > Math.cos(a + .14) * hyp(e[8], e[10]); };
-const diLayar = (x, z) => { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z, d = hyp(dx, dz) || 1; return (-dx * e[8] - dz * e[10]) / d > .45; };
+const diDepan = (x, z) => { const e = cam.matrixWorld.elements, dx = x - cam.position.x, dz = z - cam.position.z; return (-dx * e[8] - dz * e[10]) / (hyp(dx, dz) || 1); }; // 1 = tepat di arah kamera
+const diGambar = (x, z) => { const e = cam.matrixWorld.elements, a = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect); return diDepan(x, z) > Math.cos(a + .14) * hyp(e[8], e[10]); };
+const diLayar = (x, z) => diDepan(x, z) > .45;
 function spawnCar(awal) {
   const jau = Math.min(185, jauh + 15); for (let q = 0; q < 10; q++) {
     const d = pick(DIRS), m = pusat && pick(awal ? [0, 1, 1, 1] : [1, 1, 1, 2]), a = pusat ? pusat[0] - d[0] * m : clamp(Math.round(G.x / PT + rand(-1.9, 1.9)), 0, NB), b = pusat ? pusat[1] - d[1] * m : clamp(Math.round(G.z / PT + rand(-1.9, 1.9)), 0, NB); if (a + d[0] < 0 || a + d[0] > NB || b + d[1] < 0 || b + d[1] > NB) continue;

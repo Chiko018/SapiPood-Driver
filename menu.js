@@ -17,11 +17,11 @@ const IKON_M = { orang: '<circle cx="12" cy="8" r="4.2"/><path d="M3.500 21c.6-5
 const ikonM = (k, c = '') => `<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true" fill="currentColor">${IKON_M[k]}</svg>`;
 
 function buatMenu(d) {
-  const { $, S, save, rp, esc, clamp, rand, pick, hyp, norm, scene, cam, CARS, carStep, NK, RESTO, sheet, tutup, rating, sibuk, beep, motorK, angkotK } = d, koma = v => v.toFixed(1).replace('.', ',');
+  const { $, S, save, rp, clamp, pick, hyp, norm, scene, CARS, carStep, NK, RESTO, sheet, tutup, rating, sibuk, beep, motorK, angkotK } = d, koma = v => v.toFixed(1).replace('.', ',');
   const jamHp = () => window.__jam ?? (new Date().getHours() + new Date().getMinutes() / 60), tanggal = () => new Date().toLocaleDateString('sv'), jamT = j => String(Math.floor(j)).padStart(2, '0') + '.' + String(Math.floor(j % 1 * 60)).padStart(2, '0');
 
   // ---------- latar: lalu lintas menuju satu perempatan, driver di pos ronda, dan dua pejalan kaki
-  let dunia = null, jt = 0; const jalanK = [], [PI_, PJ] = MENU.pusat, cx = PI_ * PT, cz = PJ * PT;
+  let dunia = null, jt = 0; const jalanK = [];
   const gol = k => motorK(k) ? 'motor' : angkotK(k) ? 'angkot' : k === 'taksi' || k === 'truk' ? k : 'mobil';
   function pilihK(B) { // jenis yang paling kurang dari bagiannya
     const ada = {}; for (const c of CARS) ada[gol(c.kunci)] = (ada[gol(c.kunci)] || 0) + 1; const L = MENU.bagian.map(([g, f]) => [g, f * (MENU.kendaraan - MENU.nongkrong) - (ada[g] || 0), B.filter(k => gol(k) === g)]).filter(q => q[2].length).sort((a, b) => b[1] - a[1]); return L.length ? pick(L[0][2]) : null;
@@ -82,11 +82,7 @@ function buatMenu(d) {
     sheet('Profil', `<label class="isi">Nama kamu<input id="nmI" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><dl><div><dt>Rating</dt><dd>${koma(rating())}</dd></div><div><dt>Order selesai</dt><dd>${S.tot}</dd></div><div><dt>Hari narik</dt><dd>${S.hari}</dd></div></dl><p class="ket">Nama cuma disimpan di HP ini.</p>`, [['Simpan', simpan, 1], ['Batal', tutup[1]]]); const i = $('nmI'); i.value = S.nama; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') simpan(); };
     function simpan() { S.nama = i.value.replace(/\s+/g, ' ').trim().slice(0, 14); save(); i.blur(); tutup[1](); gambar(); }
   }
-  function bukaSetelan() {
-    const B = [['suara', 'Suara', S.mute ? 'Mati' : 'Nyala'], ['gfx', 'Gambar', HEMAT ? 'Hemat' : 'HD'], ['pov', 'Kamera', S.pov ? 'Mata driver' : 'Belakang motor'], ['toko', 'Perlengkapan', 'Buka'], ['kamus', 'Kamus ojol', 'Buka']];
-    sheet('Pengaturan', `<div class="setel">${B.map(([k, a, b]) => `<button data-k="${k}"><span>${a}</span><b>${b}</b></button>`).join('')}</div><p class="ket">Game parodi. Tidak berafiliasi dengan Shopee, aplikasi ojol, atau merek motor mana pun.</p>`, [tutup]);
-    $('sb').querySelector('.setel').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; if (k === 'suara') S.mute = !S.mute; if (k === 'pov') S.pov = !S.pov; if (k === 'gfx') { S.gfx = HEMAT ? 'hd' : 'hemat'; save(); location.reload(); return; } if (k === 'toko') return d.toko(); if (k === 'kamus') return d.kamus(); save(); bukaSetelan(); };
-  }
+  const bukaSetelan = () => d.setelan('Pengaturan', '', ['suara', 'gfx', 'pov', 'toko', 'kamus'], [tutup], '<p class="ket">Game parodi. Tidak berafiliasi dengan Shopee, aplikasi ojol, atau merek motor mana pun.</p>');
   $('mnNama').onclick = bukaNama; $('mnSet').onclick = bukaSetelan; $('mnMisi').onclick = bukaMisi; $('mnPromo').onclick = bukaPromo;
   function gambar() { const r = rating(); if (r > (S.rMax || 0)) S.rMax = r; $('mnN').textContent = S.nama || 'Driver Baru'; $('mnR').innerHTML = ikonM('bintang') + koma(r); $('mnUang').lastChild.textContent = rp(S.uang); $('mnM').textContent = d.namaMotor(); gambarArea(); titik(); }
   // bunyi dan jentikan kecil di semua tombol menu

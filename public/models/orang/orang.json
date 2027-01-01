@@ -80,6 +80,49 @@
    "hijau",
    "hitam",
    "biru"
+  ],
+  "fileAksi": "driver-aksi.glb",
+  "klipAksi": [
+   "ngopi_ngobrol",
+   "ngopi_ngobrol2",
+   "duduk_ngopi_ngobrol",
+   "duduk_ngopi_ngobrol2",
+   "usap_keringat",
+   "peregangan",
+   "menguap",
+   "garuk_kepala",
+   "kibas_debu",
+   "ngakak",
+   "duduk_ngakak",
+   "duduk_garuk_kepala",
+   "telepon",
+   "masuk_box",
+   "ambil_box",
+   "bayar",
+   "turun_motor",
+   "naiki_motor",
+   "turun_rxking",
+   "naiki_rxking",
+   "turun_soulgt",
+   "naiki_soulgt",
+   "turun_nmax",
+   "naiki_nmax",
+   "turun_cub",
+   "naiki_cub"
+  ],
+  "fileBerantem": "driver-berantem.glb",
+  "klipBerantem": [
+   "kuda",
+   "tampol_kanan",
+   "tampol_kiri",
+   "kena_kanan",
+   "kena_kiri",
+   "kalah",
+   "kalah_duduk",
+   "bangun",
+   "ngos_ngosan",
+   "menang",
+   "terima_uang"
   ]
  },
  "pelanggan-pria1": {
@@ -175,5 +218,94 @@
    0.455,
    0.33
   ]
- }
+ },
+ "_wajahHidup": "Semua klip sudah memuat kedipan mata. Klip bicara menggerakkan mulut, klip ketawa dan menyapa tersenyum. Mulai tiap orang dari waktu acak (action.time) supaya tidak berkedip bersamaan.",
+ "_modul": "aktor.js = pemutar klip (putar, sekali, tunggu, geser, tengok). nongkrong.js = kelompok ngobrol bergantian. Keduanya siap pakai, contoh ada di komentar atas file.",
+ "_turunNaik": "'turun_<motor>' (sekali, 1.7 detik): driver tetap ANAK dari root motor di 0,0,0, sama seperti 'naik_<motor>'. Setelah selesai, pindahkan root driver ke 'titikTurun' (koordinat motor) lalu putar 'diam' tanpa crossfade. 'naiki_<motor>' kebalikannya: driver berdiri di titikTurun menghadap depan motor, lalu jadikan anak motor di 0,0,0 dan putar tanpa crossfade, kemudian 'naik_<motor>'.",
+ "titikTurun": {
+  "motor": [
+   -0.56,
+   0,
+   0.08
+  ],
+  "rxking": [
+   -0.56,
+   0,
+   0.15
+  ],
+  "soulgt": [
+   -0.56,
+   0,
+   0.14
+  ],
+  "nmax": [
+   -0.56,
+   0,
+   0.06
+  ],
+  "cub": [
+   -0.56,
+   0,
+   -0.02
+  ]
+ },
+ "_box": "'masuk_box' (sekali, 1.7 detik): driver berdiri di belakang motor menghadap depan, 0.55 m dari titik tengah box. Mulai dari bawa_diam, kardus masuk box. 'ambil_box' = kebalikannya, lanjut ke bawa_jalan. Tutup box dibuka 0.25 detik sebelum klip dan ditutup setelahnya.",
+ "_bayar": "'bayar' (driver) dan 'terima_uang' (petugas) diputar bersamaan, berdiri berhadapan dengan jarak root 0.95 m.",
+ "petugas": {
+  "file": [
+   "petugas.glb",
+   "petugas-jauh.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "tunggu",
+   "sapa",
+   "angguk",
+   "ngobrol",
+   "ambil_nozel",
+   "taruh_nozel",
+   "isi_motor",
+   "isi_rxking",
+   "isi_soulgt",
+   "isi_nmax",
+   "isi_cub",
+   "terima_uang"
+  ],
+  "guna": "petugas SPBU, dijalankan oleh spbu/spbu.js. Node Paket* disembunyikan."
+ },
+ "parkir": {
+  "file": [
+   "parkir.glb"
+  ],
+  "klip": [
+   "diam",
+   "jalan",
+   "lari",
+   "melambai",
+   "tunggu",
+   "nyetop",
+   "nagih",
+   "marah",
+   "atur",
+   "minta_maaf",
+   "ngakak",
+   "bayar",
+   "terima_uang",
+   "kuda",
+   "tampol_kanan",
+   "tampol_kiri",
+   "kena_kanan",
+   "kena_kiri",
+   "kalah",
+   "kalah_duduk",
+   "bangun",
+   "ngos_ngosan",
+   "menang"
+  ],
+  "guna": "tukang parkir Bang Juki, dijalankan oleh orang/parkir.js (nyegat, bayar, berantem). Jarak berantem 0.95 m. Setelah klip bangun, root mundur 0.45 m, sudah diurus modul."
+ },
+ "penonton": "pelanggan-<nama>-penonton.glb berisi klip sorak dan tepuk untuk pelanggan-<nama>.glb. Muat hanya saat ada adegan berantem."
 }
