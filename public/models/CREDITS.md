@@ -23,4 +23,4 @@ Semua model di folder `aksesori/` dibuat khusus untuk SapiPood, tidak perlu kred
 
 ## SPBU dan petugas
 Model di folder `spbu/` dibuat khusus untuk SapiPood. Petugas (`orang/petugas.glb`) dan semua gerakan orang memakai Microsoft Rocketbox (MIT), lihat `orang/LICENSE-Rocketbox.md`.
-Tukang parkir (`orang/parkir.glb`) juga memakai Microsoft Rocketbox (MIT).
+Tukang parkir (`orang/parkir.glb`) juga memakai Microsoft Rocketbox (MIT). Efek suaranya (`suara/`) sintetis buatan sendiri.

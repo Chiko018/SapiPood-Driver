@@ -96,6 +96,12 @@ output{text-align:center;color:#fff;text-shadow:0 1px 4px #000c;font-size:14px;l
 @keyframes getar{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 #nk{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:0 12px}#nk button{font-size:15px;min-height:44px;padding:4px 13px}#nk .on{background:var(--y)}
 .santai #setir,.santai #panah,.santai #bGas,.santai #bRem,.santai #aksi,.santai #ctl output{display:none!important}
+/* tukang parkir: dua tombol besar, lalu batang adu tenaga */
+.parkir :is(#setir,#panah,#bGas,#bRem,#aksi,#ctl,#belok,#misi,#chat,#bHp,#zo){display:none!important}
+#jukir{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:grid;justify-items:center;padding:0 14px;pointer-events:none}#jukir[hidden],#jkP[hidden],#jkT[hidden]{display:none}
+#jkP{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,480px)}#jkP button{pointer-events:auto;min-height:66px;font-size:20px}#jkP button:last-child{background:var(--r);color:#fff}
+#jkT{width:min(100%,430px);background:#2a1410e0;color:#fff;border-radius:18px;padding:8px 16px 10px;text-align:center}#jkT b{display:block;font-size:22px;line-height:1.2;color:var(--y);animation:denyut .32s infinite alternate}#jkT p{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:700;margin:5px 0 2px}#jkT em{height:18px;border-radius:9px;background:var(--r);overflow:hidden}#jkT em i{display:block;height:100%;background:#2fbf5b;border-right:4px solid #fff}#jkT.balik p{direction:rtl}#jkT.balik em i{border:0;border-left:4px solid #fff}#jkT small{font-size:14px}#jkS{font-style:normal;font-variant-numeric:tabular-nums}
+@keyframes denyut{to{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){#jkT b{animation:none}}
 .ucap.kecil{font-size:13px;line-height:1.22;padding:5px 9px;max-width:190px}
 .tunggu{text-align:center;padding:18px 14px;font-size:15px}.tunggu b{display:block;font-size:19px}.tunggu strong{display:block;font-size:34px;line-height:1.2;color:#b94708;font-variant-numeric:tabular-nums}.tunggu p{margin-top:5px}
 @media(min-aspect-ratio:1/1){#masuk{justify-self:center}}

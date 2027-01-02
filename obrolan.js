@@ -163,13 +163,15 @@
     // ================= OPANG =================
     c_opang: ['Woy, woy, woy! Ojol dari mana, maneh?! Jangan narik di sini!', 'Cegat, cegat! Jangan dikasih kabur!', 'Pengen selamet mah bayar dulu, siah!', 'Barudak! Ada ojol, nih! Cegat di depan!', 'Sini siah, anjing! Enak pisan narik di wilayah orang!', 'Udah dibilangin, jangan masuk sini! Budek, maneh?!', 'Bayar, siah! Nggak bisa balik kalo belum bayar!', 'Kejar, kejar! Tuh, ke sana, si anjing!'],
 
-    // ================= TUKANG PARKIR (dipakai di langkah berikutnya) =================
+    // ================= TUKANG PARKIR (jukir.js). kalah dan menang = dia yang kalah atau menang =================
     c_parkir: ['Kiri, kiri, terus! Op! Parkirnya, Kang.', 'Priiit! Parkir dulu, Kang! Goceng.'],
     d_parkirkasih: ['Nih, Kang! Pas ya.', 'Nih! Perasaan tadi nggak ada orang, euy.'],
     d_parkirlebih: ['Nih, sepuluh ribu! Sisanya buat ngopi, Kang.'],
     d_parkirnolak: ['Lah, cuma semenit, Kang! Masa bayar?', 'Nggak ada, Kang! Tadi markir sendiri, kok!'],
     c_parkirnuhun: ['Nuhun, Kang! Terus, terus, aman!', 'Nah, gitu atuh! Mangga, Kang!'],
     c_parkirmarah: ['Heh, anjing! Ini wilayah aing! Bayar, siah!', 'Goceng doang pelit, goblog! Mau ribut, hah?!'],
+    c_parkirkalah: ['Ampun, Kang, ampun! Nih ceban, damai ya!'],
+    c_parkirmenang: ['Hahaha! Goceng, sini! Makanya jangan pelit!'],
   };
 
   const KATA = window.KATA ||= {}, LAMA = window.LAMA ||= {}, LOGAT = window.LOGAT ||= {}, LAMA_K = { ...KATA }, suaraBaru = [];
@@ -194,7 +196,7 @@
     bengkel: ['d:bengkel', 'l:bengkel'], bengkelBeres: ['l:bengkelok', 'd:nuhun', 'l:sami'],
     kopi: ['d:kopi', 'l:kopi'], kopiBeres: ['d:nuhun', 'l:sami'],
     senggol: ['l:marah', 'd:maaf', 'l:maaf'],
-    parkir: ['l:parkir'], parkirKasih: ['d:parkirkasih', 'l:parkirnuhun'], parkirLebih: ['d:parkirlebih', 'l:parkirnuhun'], parkirNolak: ['d:parkirnolak', 'l:parkirmarah'],
+    parkir: ['l:parkir'], parkirKasih: ['d:parkirkasih', 'l:parkirnuhun'], parkirLebih: ['d:parkirlebih', 'l:parkirnuhun'], parkirNolak: ['d:parkirnolak', 'l:parkirmarah'], parkirKalah: ['l:parkirkalah'], parkirMenang: ['l:parkirmenang'],
   };
 
   // alat = { ucap, pilih, nanti, AKU, jauh(s) }. Semuanya sudah ada di game.js

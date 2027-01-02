@@ -56,7 +56,7 @@ function tokohBaru(nama, o = {}, klip = 'diam') {
   // file: klip dari .glb. tumpuk: gerakan salinan
   const pilihK = n => { const M = TOKOH[nama]; if (/^(naik|berhenti|hp)$/.test(n)) return pinjam(M, 'naik_' + U.motor) ? ['naik_' + U.motor] : ['diam']; if (n === 'dadah') return ['melambai']; if (pinjam(M, n)) return [n]; return ['diam', n]; };
   // barang di dalam model (kardus, gelas, HP) hanya digambar selama klipnya memakainya
-  let jala = [], adaP = false, adaA = false; const tata = () => { for (const q of jala) q.n.visible = q.j === 'paket' ? adaP && (!U.bungkus || U.bungkus() === 'kardus') : q.lv === U.tingkat && (q.j === 'helm' ? hl : q.j === 'alat' ? adaA : true); };
+  let jala = [], adaP = false, adaA = false; const tata = () => { for (const q of jala) q.n.visible = q.j === 'paket' ? adaP && (!U.bungkus || U.bungkus() === 'kardus') : q.lv === U.tingkat && (q.j === 'helm' ? hl : q.j === 'alat' ? adaA || !!U.alat : true); };
   const U = g.userData = { jenis: nama === 'driver' ? 'hd' : nama, nama, tangan, kepala, laju: 1, lihat: null, tingkat: o.penuh ? 0 : 1, bungkus: null, motor: o.motor || 'motor', siap: false, habis: false, get now() { return cur; }, get atasNow() { return at && !at.sel ? at.n : null; },
     // versi jauh menempel di rangka yang sama dengan versi penuh, jadi tiap orang cukup satu rangka dan satu pemutar klip
     isi() { const M = TOKOH[nama]; if (!M || U.siap) return; U.siap = true; const w = new T.Group(), lv = M.lv[0], a = klonTulang(lv.a), B = {}, BN = {}; w.rotation.y = -Math.PI / 2; w.add(a); g.add(w); a.traverse(n => { if (n.isBone) { BN[n.name] = n; B[n.name.replace(/^Bip01_?/, '')] = n; } });

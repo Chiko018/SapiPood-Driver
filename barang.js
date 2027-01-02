@@ -17,7 +17,7 @@ function buatBarang({ scene, KT, hyp }) {
   return {
     async muat() { const d = MODEL_DIR + DIR_O, { Bawaan } = await import(new URL(d + 'bawaan.js', document.baseURI).href), q = new Bawaan(THREE, scene, { loadAsync: async u => bacaGlb(await ambilBerkas(u)) }, d); await q.muat(); B = q; },
     // klip masuk dan keluar box ada di file terpisah, dimuat paling akhir
-    async muatAksi() { const g = await bacaGlb(await ambilBerkas(MODEL_DIR + DIR_O + ORANG_J.driver.fileAksi)), lv = TOKOH.driver.lv[0]; for (const k of g.animations) if (/^(masuk|ambil)_box$/.test(k.name)) lv.klip[k.name] = ringkas(k, lv.a); },
+    async muatAksi() { const g = await bacaGlb(await ambilBerkas(MODEL_DIR + DIR_O + ORANG_J.driver.fileAksi)), lv = TOKOH.driver.lv[0]; for (const k of g.animations) if (/^(masuk_box|ambil_box|bayar)$/.test(k.name)) lv.klip[k.name] = ringkas(k, lv.a); },
     get siap() { return !!B; }, acak: pk => B?.acak(pk ? 'paket' : 'makanan'), bawa, gendong, pegang, lepas, hapus: U => { if (B && U.ak) { B.hapus(U.ak); U.ak = null; } },
     klip: (U, n) => B && U.ak ? B.klip(U.ak, n) : n, serah: (U, V) => B.serah(ak(U), ak(V)),
     // serah terima yang belum selesai dibatalkan, tangan semua orang di L dikosongkan
