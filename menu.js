@@ -87,13 +87,17 @@ function buatMenu(d) {
   function titik() { const L = misi(); $('mnMisi').classList.toggle('baru', !S.misi.lihat || L.some(m => m.beres && !m.ambil)); const p = promo(); $('mnPromo').classList.toggle('baru', !!p.id && !p.lihat); }
 
   // ---------- nama pemain dan pengaturan
-  function bukaNama() {
-    sheet('Profil', `<label class="isi">Nama kamu<input id="nmI" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><dl><div><dt>Rating</dt><dd>${koma(rating())}</dd></div><div><dt>Order selesai</dt><dd>${S.tot}</dd></div><div><dt>Hari narik</dt><dd>${S.hari}</dd></div></dl><p class="ket">Nama cuma disimpan di HP ini.</p>`, [['Simpan', simpan, 1], ['Batal', tutup[1]]]); const i = $('nmI'); i.value = S.nama; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') simpan(); };
+  // Profil: dua tab. Nama yang belum disimpan tidak hilang waktu pindah tab
+  function bukaProfil(tab = 'profil', nama = S.nama) {
+    const P = tab === 'profil', T = [['profil', 'Profil'], ['ulasan', 'Ulasan']];
+    sheet('Profil', `<div class="tabP" role="tablist">${T.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>` + (P ? `<label class="isi">Nama kamu<input id="nmI" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><dl><div><dt>Rating</dt><dd>${angkaR(rating())}</dd></div><div><dt>Order selesai</dt><dd>${S.tot}</dd></div><div><dt>Hari narik</dt><dd>${S.hari}</dd></div></dl><p class="ket">Nama cuma disimpan di HP ini.</p>` : ulasanHtml(S, rating, d.esc)), P ? [['Simpan', simpan, 1], ['Batal', tutup[1]]] : [tutup]);
+    const i = $('nmI'); if (i) { i.value = nama; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') simpan(); }; }
+    $('sb').querySelector('.tabP').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.tab === tab) return; bukaProfil(b.dataset.tab, i ? i.value : nama); $('sb').querySelector('[aria-selected=true]').focus({ preventScroll: true }); };
     function simpan() { S.nama = i.value.replace(/\s+/g, ' ').trim().slice(0, 14); save(); i.blur(); tutup[1](); gambar(); }
   }
   const bukaSetelan = () => d.setelan('Pengaturan', '', ['suara', 'gfx', 'pov', 'toko', 'kamus'], [tutup], '<p class="ket">Game parodi. Tidak berafiliasi dengan Shopee, aplikasi ojol, atau merek motor mana pun.</p>');
-  $('mnNama').onclick = bukaNama; $('mnSet').onclick = bukaSetelan; $('mnMisi').onclick = bukaMisi; $('mnPromo').onclick = bukaPromo;
-  function gambar() { const r = rating(); if (r > (S.rMax || 0)) S.rMax = r; $('mnN').textContent = S.nama || 'Driver Baru'; $('mnR').innerHTML = ikonM('bintang') + koma(r); $('mnUang').lastChild.textContent = rp(S.uang); $('mnM').textContent = d.namaMotor(); gambarArea(); titik(); }
+  $('mnNama').onclick = () => bukaProfil(); $('mnSet').onclick = bukaSetelan; $('mnMisi').onclick = bukaMisi; $('mnPromo').onclick = bukaPromo;
+  function gambar() { const r = rating(); if (r > (S.rMax || 0)) S.rMax = r; $('mnN').textContent = S.nama || 'Driver Baru'; $('mnR').innerHTML = ikonM('bintang') + angkaR(r); $('mnUang').lastChild.textContent = rp(S.uang); $('mnM').textContent = d.namaMotor(); gambarArea(); titik(); }
   // bunyi dan jentikan kecil di semua tombol menu
   $('home').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && b.id !== 'gGo') beep([[620, .035]], 'triangle', .07); });
   new ResizeObserver(() => peta()).observe($('mnPeta'));

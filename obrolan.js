@@ -199,18 +199,19 @@
     parkir: ['l:parkir'], parkirKasih: ['d:parkirkasih', 'l:parkirnuhun'], parkirLebih: ['d:parkirlebih', 'l:parkirnuhun'], parkirNolak: ['d:parkirnolak', 'l:parkirmarah'], parkirKalah: ['l:parkirkalah'], parkirMenang: ['l:parkirmenang'], parkirSindir: ['d:menang'], parkirAduh: ['d:kalah'],
   };
 
-  // alat = { ucap, pilih, nanti, AKU, jauh(s) }. Semuanya sudah ada di game.js
-  function buat({ ucap, pilih, nanti, AKU, jauh }) {
+  // alat = { ucap, pilih, nanti, AKU, jauh(s), teks(s, kalimat, lama) }. Semuanya sudah ada di game.js
+  function buat({ ucap, pilih, nanti, AKU, jauh, teks }) {
     let kini = null;
     const batal = () => { kini = null; };
+    // saring = { kelompok: teks => boleh dipakai }, awal = kalimat teks tanpa rekaman yang diucapkan lawan lebih dulu, kata(teks) dipanggil tiap kalimat lawan benar-benar keluar
     // s = sumber suara lawan { g, tg, o }, jk = 'c' atau 'w', nama = nama pelanggan (boleh kosong). Mengembalikan kira-kira lamanya dalam detik
-    function main(alur, s, jk, { nama = '', jeda = 0, selesai } = {}) {
+    function main(alur, s, jk, { nama = '', jeda = 0, selesai, saring = {}, awal = '', kata } = {}) {
       const L = ALUR[alur]; if (!L || !s?.g) return 0; jk = jk === 'f' || jk === 'w' ? 'w' : 'c'; const sb = sebutan(nama, jk);
-      const langkah = L.map(q => { const [a, j] = q.split(':'); return { a, k: a === 'd' ? pilih('d', j + sb) || pilih('d', j + (sb === 'i' ? 'w' : sb === 'b' ? 'c' : sb)) || pilih('d', j) : pilih(jk, j) }; }).filter(q => q.k);
+      const langkah = L.map(q => { const [a, j] = q.split(':'); return { a, k: a === 'd' ? pilih('d', j + sb) || pilih('d', j + (sb === 'i' ? 'w' : sb === 'b' ? 'c' : sb)) || pilih('d', j) : pilih(jk, j, saring[j.replace(/p$/, '')]), kata: a === 'l' && kata }; }).filter(q => q.k); if (awal) langkah.unshift({ a: 'l', teks: awal, kata });
       if (kini && kini.g === s.g && kini.sisa) { kini.L.push(...langkah); kini.selesai = selesai || kini.selesai; return 0; } // masih ngobrol sama orang yang sama: sambung, jangan dipotong
       const ob = kini = { g: s.g, L: langkah, selesai, sisa: 1 }; let i = 0;
-      const maju = () => { if (kini !== ob) return; if (i >= ob.L.length || !s.g.parent || jauh(s) > 14) { ob.sisa = 0; kini = null; ob.selesai?.(); return; } const q = ob.L[i++]; nanti((ucap(q.a === 'd' ? AKU : s, q.k) || .4) + .18, maju); };
-      jeda ? nanti(jeda, maju) : maju(); return langkah.reduce((t, q) => t + (LAMA[q.k] || 1.1 + KATA[q.k].length * .062) + .18, jeda);
+      const maju = () => { if (kini !== ob) return; if (i >= ob.L.length || !s.g.parent || jauh(s) > 14) { ob.sisa = 0; kini = null; ob.selesai?.(); return; } const q = ob.L[i++]; const lm = q.teks ? teks(s, q.teks, 2.2) : ucap(q.a === 'd' ? AKU : s, q.k); if (lm && q.kata) q.kata(q.teks || KATA[q.k]); nanti((lm || .4) + .18, maju); };
+      jeda ? nanti(jeda, maju) : maju(); return langkah.reduce((t, q) => t + (q.teks ? 2.2 : LAMA[q.k] || 1.1 + KATA[q.k].length * .062) + .18, jeda);
     }
     return { main, batal, get sibuk() { return !!kini; }, sebutan };
   }
