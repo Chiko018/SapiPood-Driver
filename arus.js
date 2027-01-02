@@ -2,7 +2,7 @@
 // Lajur dan lintasannya dari buatJaringan() (roads.json). Cara kerjanya meneruskan lalin.js: tiap langkah dicek dengan kotak badan, kalau bakal kena, langkahnya batal.
 // Letak menyamping (ox) dihitung dari tengah lajur, positif = ke kiri (trotoar).
 function buatArus(J, D) {
-  const { rand, pick, clamp, hyp, norm, scene, motorK, mobilK, angkotK, buat, hapus, beep, hump, tabrak, setLampu, diLayar } = D, CARS = [], LJ = .35, LAJUR = J.LINTAS.filter(g => g.ruas); let G, nCar, waktu = 0, nomor = 0, BOBOT = [];
+  const { rand, pick, clamp, hyp, norm, scene, motorK, mobilK, angkotK, buat, hapus, ukuran, daftar, beep, hump, tabrak, setLampu, diLayar } = D, CARS = [], LJ = .35, LAJUR = J.LINTAS.filter(g => g.ruas); let G, nCar, waktu = 0, nomor = 0, BOBOT = [];
   // ---------- letak di lintasan. o.rt = [lintasan sekarang, lintasan simpang, lajur sesudahnya]
   function pose(o, s, tj, P = {}) {
     let n = 0, g = o.rt[0], u = o.u + s; while (u > g.len && o.rt[n + 1]) { u -= g.len; g = o.rt[++n]; } u = clamp(u, 0, g.len) / g.ds; const i = Math.min(g.n - 2, Math.floor(u)), f = u - i; let dx = g.dx[i] + (g.dx[i + 1] - g.dx[i]) * f, dz = g.dz[i] + (g.dz[i + 1] - g.dz[i]) * f; const l = hyp(dx, dz); dx /= l; dz /= l;
@@ -17,7 +17,7 @@ function buatArus(J, D) {
   // pemain ikut dihitung. Kalau sedang memutari bundaran, jalur yang akan dilewatinya ikut dipesan supaya yang masuk mengalah
   const PM = { l: 1.02, w: .42, pemain: 1 }; let HALANG = [];
   function halang() {
-    Object.assign(PM, { x: G.x, z: G.z, fx: Math.cos(G.h), fz: -Math.sin(G.h), v: G.v, pesan: null }); PM.diamT = Math.abs(G.v) < .5 ? PM.diamT || 0 : 0; const s = J.SIMPANG.find(s => s.luar && hyp(G.x - s.x, G.z - s.z) < s.luar);
+    Object.assign(PM, { x: G.x, z: G.z, fx: Math.cos(G.h), fz: -Math.sin(G.h), v: G.v, pesan: null }); PM.diamT = Math.abs(G.v) < .5 ? PM.diamT || 0 : 0; const s = J.simpangDi(G.x, G.z).find(s => s.luar && hyp(G.x - s.x, G.z - s.z) < s.luar);
     if (s && G.v > 1) { const R = hyp(G.x - s.x, G.z - s.z), a = Math.atan2(G.z - s.z, G.x - s.x), K = []; for (let d = 0; d < 22; d += .8) { const t = a + d / R; K.push({ x: s.x + Math.cos(t) * R, z: s.z + Math.sin(t) * R, fx: -Math.sin(t), fz: Math.cos(t) }); } PM.pesan = { s, J: K, maju: 0 }; } HALANG = [PM, ...CARS];
   }
   const QP = {}, dekat = (o, r) => HALANG.filter(c => c !== o && Math.abs(c.x - o.x) < r && Math.abs(c.z - o.z) < r);
@@ -27,7 +27,7 @@ function buatArus(J, D) {
   }
   // ---------- lampu merah: tiap cabang dapat giliran sendiri, jadi tidak ada arus yang berpotongan
   const HIJAU = 9, KUNING = 2, JEDA = 1.5, GILIR = HIJAU + KUNING + JEDA; function warna(c) { const n = c.s.cabang.length, s = (waktu + n * GILIR - c.i * GILIR) % (n * GILIR); return s < HIJAU ? 'h' : s < HIJAU + KUNING ? 'k' : 'm'; }
-  const lampuStep = () => J.SIMPANG.forEach(s => { if (s.lampu) s.cabang.forEach(c => setLampu(c, warna(c))); });
+  const LAMPU = J.SIMPANG.filter(s => s.lampu), lampuStep = () => LAMPU.forEach(s => s.cabang.forEach(c => setLampu(c, warna(c))));
   // ---------- masuk simpang: pesan jalur dulu. Di bundaran, yang sudah di dalam didahulukan
   const TP = .8, panjang = o => o.rt[0].len - o.u + o.rt[1].len + o.l + .7;
   function jalur(o) { const K = [], n = panjang(o); for (let s = 0; s < n + TP; s += TP) K.push(pose(o, Math.min(s, n), o.ox)); return K; }
@@ -46,11 +46,11 @@ function buatArus(J, D) {
   function diLajur(o, g) { let u = clamp(o.u / o.rt[0].len * g.len, 0, g.len), b = 1e9, ub = u; for (let d = -6; d <= 6; d += .5) { const i = clamp(Math.round((u + d) / g.ds), 0, g.n - 1), e = hyp(g.x[i] - o.x, g.z[i] - o.z); if (e < b) { b = e; ub = i * g.ds; } } const i = Math.round(ub / g.ds), dx = o.x - g.x[i], dz = o.z - g.z[i]; ub = clamp(ub + dx * g.dx[i] + dz * g.dz[i], 0, g.len - .01); return { ...o, rt: [g, g.next[0], g.next[0]?.next[0]].filter(Boolean), u: ub, ox: dx * g.dz[i] - dz * g.dx[i], mg: 0 }; }
   function pindah(o) { if (o.rt[0].len - o.u < 55 || o.u < 6 || Math.abs(o.ox - o.ox0) > .4) return false; for (const g of o.rt[0].saudara) { const q = diLajur(o, g); if (!g.next.length) continue; if (lihat(q, o.ox0, 17, dekat(o, 24)).s > 15.5 && kosongSamping(q, o.ox0)) { o.rt = q.rt; o.u = q.u; o.ox = q.ox; o.tuju = o.ox0; arah(o); return true; } } return false; }
   // ---------- kemunculan
-  function atur() { BOBOT = modelAda(k => MODEL[k].c.bobot > 0 && (k === 'truk' || motorK(k) || mobilK(k) || angkotK(k))); }
+  function atur() { BOBOT = daftar().filter(k => k === 'truk' || motorK(k) || mobilK(k) || angkotK(k)); }
   const bobotL = LAJUR.map(g => g.len * (g.ruas.lajur > 2 ? 2 : 1)), totalL = bobotL.reduce((a, b) => a + b, 0);
-  function muncul(awal) { for (let q = 0; q < 12; q++) { let r = Math.random() * totalL; const g = LAJUR.find((_, i) => (r -= bobotL[i]) < 0) || LAJUR[0], k = pilihBobot(BOBOT); if (!k) return; const mt = motorK(k), type = mt ? (k !== 'rxking' && k !== 'cub' && Math.random() < .25 ? 'emak' : 'pemotor') : angkotK(k) ? 'angkot' : k === 'truk' ? 'truk' : 'mobil'; if (type === 'angkot' && !g.tepi) continue; const { l, w, h } = MODEL[k].ud, ox = mt ? (Math.random() < .5 ? rand(.75, 1.15) : rand(-.9, .1)) : rand(-.25, .1);
+  function muncul(awal) { for (let q = 0; q < 12; q++) { let r = Math.random() * totalL; const g = LAJUR.find((_, i) => (r -= bobotL[i]) < 0) || LAJUR[0], k = pilihBobot(BOBOT); if (!k) return; const mt = motorK(k), type = mt ? (k !== 'rxking' && k !== 'cub' && Math.random() < .25 ? 'emak' : 'pemotor') : angkotK(k) ? 'angkot' : k === 'truk' ? 'truk' : 'mobil'; if (type === 'angkot' && !g.tepi) continue; const { l, w, h } = ukuran(k), ox = mt ? (Math.random() < .5 ? rand(.75, 1.15) : rand(-.9, .1)) : rand(-.25, .1);
       const o = { type, kunci: k, mt, no: ++nomor, v: 0, sp: rand(...{ pemotor: [9, 12.5], emak: [6.5, 8.5], mobil: [8, 11], angkot: [6.5, 8.5], truk: [5.5, 7] }[type]), rt: [g], u: rand(6, g.len - 14), ox, ox0: ox, tuju: ox, l: mt ? 1.06 : l, w: mt ? .42 : w, tg: h, stuck: 0, tunggu: 0, stop: rand(2, 9), sl: 0, lamaDiam: 0 }; arah(o); pose(o, 0, ox, o); const d = hyp(o.x - G.x, o.z - G.z); if (d < (awal ? 14 : 70) || (!awal && diLayar(o.x, o.z) && d < 190)) continue; if (dekat(o, 15).some(c => kena(o, o.l + 5, o.w, c, c.l, c.w, .3))) continue;
-      o.h = Math.atan2(-o.fz, o.fx); o.g = buat(type, k); if (!o.g) return; o.kd = o.g.userData.kd || o.g.userData; o.v = o.sp * .7; o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.h; scene.add(o.g); CARS.push(o); HALANG.push(o); return o; } }
+      o.h = Math.atan2(-o.fz, o.fx); o.g = buat(type, k); if (!o.g) return; o.kd = o.g.userData.kd || o.g.userData; o.v = o.sp * .7; o.g.position.set(o.x, 0, o.z); o.g.rotation.y = o.h; if (!o.g.userData.ramai) scene.add(o.g); CARS.push(o); HALANG.push(o); return o; } }
   // saling tunggu: yang lebih dulu di simpang didahulukan, yang lain mundur sedikit. Giliran bertukar kalau yang mundur ternyata tidak bisa
   const duluan = (a, b) => { const n = o => o.rt[0].simpang ? 100 + (o.pesan?.maju || 0) : o.pesan ? 50 : 0, d = n(a) - n(b) || a.no - b.no; return d > 0 === (Math.floor(Math.max(a.stuck, b.stuck) / 7) % 2 === 0); };
   function mundur(o, dt, L, h0) { const ds = .9 * dt; if (o.u < ds + .1) { if (!o.lalu) return false; o.rt.unshift(o.lalu); o.u += o.lalu.len; o.lalu = null; } o.u -= ds; pose(o, 0, o.ox, QP); const x = QP.x - QP.fx * .4, z = QP.z - QP.fz * .4, mentok = L.some(c => c !== o.oleh && kena({ ...QP, x, z }, o.l, o.w, c, c.l, c.w, .1)) || L.some(c => kena(QP, o.l, o.w, c, c.l, c.w) && !kena(o, o.l, o.w, c, c.l, c.w)); if (mentok) { o.u += ds; return false; } if (o.pesan) o.pesan.maju -= ds; pose(o, 0, o.ox, o); o.h = Math.atan2(-o.fz, o.fx); o.v = o.sl = o.ganjal = 0; gaya(o, -ds, h0, dt, 0); return true; }

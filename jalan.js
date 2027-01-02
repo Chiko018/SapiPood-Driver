@@ -6,7 +6,7 @@
 function buatJaringan(D) {
   const { hypot: hyp, atan2, cos, sin, min, max, abs, PI, floor, round, ceil } = Math, putar = a => ((a % (2 * PI)) + 2 * PI) % (2 * PI);
   const S = {}, SIMPANG = Object.entries(D.simpang).map(([id, s]) => { const b = s.bundaran; return S[id] = { id, x: s.titik[0], z: s.titik[1], sudut: s.sudut, lampu: !!s.lampu, cabang: [], ...(b && { pulau: b.pulau, lajur: b.lajur, luar: b.pulau + 2 + b.lajur * 3.5 }) }; });
-  const RUAS = [], RINTANG = [];
+  const RUAS = [], RINTANG = [], BUNDAR = SIMPANG.filter(s => s.luar);
 
   // ---------- spline Catmull-Rom sentripetal lewat semua titik, lalu dicontoh ulang dengan jarak tetap
   for (const j of D.jalan) {
@@ -57,15 +57,19 @@ function buatJaringan(D) {
     else { const P = []; for (const c of s.cabang) P.push(...baris(c, c.potong, c.sKa, 1), ...c.pojok, ...baris(c.kn, c.kn.sKi, c.kn.potong, -1)); s.isi.push(P); } s.isi = s.isi.map(P => P.filter((p, i) => { const q = P[(i || P.length) - 1]; return hyp(p.x - q.x, p.z - q.z) > .02; })); }
 
   // ---------- pencarian cepat: jalan terdekat, tinggi permukaan, nama jalan
-  const GK = 24, kisi = new Map(), kk = (a, b) => a * 4096 + b; for (const r of RUAS) for (let i = 0; i <= r.m; i++) { const k = kk(floor(r.x[i] / GK), floor(r.z[i] / GK)); (kisi.get(k) || kisi.set(k, []).get(k)).push([r, i]); }
+  const GK = 24, kisi = new Map(), kk = (a, b) => a * 4096 + b, masuk = (K, k, v) => { const L = K.get(k); L ? L.push(v) : K.set(k, [v]); }; for (const r of RUAS) for (let i = 0; i <= r.m; i++) masuk(kisi, kk(floor(r.x[i] / GK), floor(r.z[i] / GK)), r.no * 4096 + i);
+  // simpang, rintangan, dan lampu merah juga punya kisi, jadi pemeriksaan tiap bingkai tidak tergantung besar kota
+  const SK = 64, kS = new Map(), kR = new Map(), KOSONG = [], sebar = (K, a, b, c, d, v) => { for (let i = floor(a / SK); i <= floor(c / SK); i++) for (let k = floor(b / SK); k <= floor(d / SK); k++) masuk(K, kk(i, k), v); }, ambil = (K, x, z) => K.get(kk(floor(x / SK), floor(z / SK))) || KOSONG;
+  for (const s of SIMPANG) { const X = s.isi.flat(), l = (s.luar || 0) + 6; sebar(kS, min(s.x - l, ...X.map(p => p.x - 6)), min(s.z - l, ...X.map(p => p.z - 6)), max(s.x + l, ...X.map(p => p.x + 6)), max(s.z + l, ...X.map(p => p.z + 6)), s); } for (const o of RINTANG) sebar(kR, o.x - 16, o.z - 16, o.x + 16, o.z + 16, o);
+  const simpangDi = (x, z) => ambil(kS, x, z), rintangDi = (x, z) => ambil(kR, x, z);
   const didalam = (P, x, z) => { let d = false; for (let i = 0, k = P.length - 1; i < P.length; k = i++) if (P[i].z > z !== P[k].z > z && x < (P[k].x - P[i].x) * (z - P[i].z) / (P[k].z - P[i].z) + P[i].x) d = !d; return d; };
   // hasil: ruas terdekat, s = jarak dari awal, o = geseran ke kiri, d = jarak ke garis tengah
-  function cari(x, z, jauh = 24) { let B = null, bd = jauh * jauh; const a0 = floor(x / GK), b0 = floor(z / GK), n = ceil(jauh / GK); for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b++) for (const q of kisi.get(kk(a, b)) || []) { const d = (q[0].x[q[1]] - x) ** 2 + (q[0].z[q[1]] - z) ** 2; if (d < bd) { bd = d; B = q; } }
-    if (!B) return null; const [r, i] = B, dx = x - r.x[i], dz = z - r.z[i], tx = r.tx[i], tz = r.tz[i], s = max(0, min(r.L, i * r.ds + dx * tx + dz * tz)), p = r.di(s), o = (x - p.x) * p.tz - (z - p.z) * p.tx; return { r, s, o, d: hyp(x - p.x, z - p.z), tx: p.tx, tz: p.tz, x: p.x, z: p.z }; }
-  const diSimpang = (x, z, l = 0) => SIMPANG.find(s => { const d = hyp(x - s.x, z - s.z); return s.luar ? d < s.luar + l : d < 40 && s.isi.some(P => didalam(P, x, z)); });
-  function aspal(x, z) { for (const s of SIMPANG) { const d = hyp(x - s.x, z - s.z); if (s.luar) { if (d < s.luar) return d > s.pulau; } if (d < 60 && s.isi.some(P => didalam(P, x, z))) return true; } const q = cari(x, z, 12); return !!q && abs(q.o) < q.r.hw && q.d < q.r.hw + .01; }
-  // jarak ke tepi luar trotoar terdekat. Negatif = masih di jalan atau trotoar. Dipakai supaya bangunan tidak masuk jalan
-  const lega = (x, z) => { let d = 1e9; for (const r of RUAS) for (let i = 0; i <= r.m; i++) d = min(d, hyp(r.x[i] - x, r.z[i] - z) - r.hw - r.trotoar); for (const s of SIMPANG) if (s.luar) d = min(d, hyp(s.x - x, s.z - z) - s.luar - 4); return d; };
+  function cari(x, z, jauh = 24, saring) { let B = -1, bd = jauh * jauh; const a0 = floor(x / GK), b0 = floor(z / GK), n = ceil(jauh / GK); for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b++) for (const q of kisi.get(kk(a, b)) || KOSONG) { const r = RUAS[floor(q / 4096)], i = q & 4095, d = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (d < bd && (!saring || saring(r))) { bd = d; B = q; } }
+    if (B < 0) return null; const r = RUAS[floor(B / 4096)], i = B & 4095, dx = x - r.x[i], dz = z - r.z[i], tx = r.tx[i], tz = r.tz[i], s = max(0, min(r.L, i * r.ds + dx * tx + dz * tz)), p = r.di(s), o = (x - p.x) * p.tz - (z - p.z) * p.tx; return { r, s, o, d: hyp(x - p.x, z - p.z), tx: p.tx, tz: p.tz, x: p.x, z: p.z }; }
+  const diSimpang = (x, z, l = 0) => simpangDi(x, z).find(s => { const d = hyp(x - s.x, z - s.z); return s.luar ? d < s.luar + l : d < 40 && s.isi.some(P => didalam(P, x, z)); });
+  function aspal(x, z) { for (const s of simpangDi(x, z)) { const d = hyp(x - s.x, z - s.z); if (s.luar) { if (d < s.luar) return d > s.pulau; } if (d < 60 && s.isi.some(P => didalam(P, x, z))) return true; } const q = cari(x, z, 12); return !!q && abs(q.o) < q.r.hw && q.d < q.r.hw + .01; }
+  // jarak ke tepi luar trotoar terdekat, dicari sampai 100 m. Negatif = masih di jalan atau trotoar. Dipakai supaya bangunan tidak masuk jalan
+  const lega = (x, z) => { let d = 1e9; const a0 = floor(x / GK), b0 = floor(z / GK); for (let n = 0; n < 6 && d > (n - 1) * GK - 13; n++) for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b += max(a, 2 * a0 - a) === a0 + n ? 1 : 2 * n) for (const q of kisi.get(kk(a, b)) || KOSONG) { const r = RUAS[floor(q / 4096)], i = q & 4095; d = min(d, hyp(r.x[i] - x, r.z[i] - z) - r.hw - r.trotoar); } for (const s of BUNDAR) d = min(d, hyp(s.x - x, s.z - z) - s.luar - 4); return d; };
   const where = (x, z) => { const s = diSimpang(x, z), q = cari(x, z, 40); return s?.luar ? 'Bundaran' : q ? q.r.nama : ''; };
 
   // ---------- lajur dan lintasan simpang, dipakai lalu lintas. Tiap lintasan dicontoh rata, jadi letak di jarak u langsung ketemu
@@ -85,7 +89,7 @@ function buatJaringan(D) {
       const c = buatLintas(P, { simpang: s, dariC: A, keC: B, sisi, d0: d, d1: e }); c.next.push(h); g.next.push(c); } }
 
   const kotak = [1e9, 1e9, -1e9, -1e9]; for (const r of RUAS) for (let i = 0; i <= r.m; i++) { kotak[0] = min(kotak[0], r.x[i]); kotak[1] = min(kotak[1], r.z[i]); kotak[2] = max(kotak[2], r.x[i]); kotak[3] = max(kotak[3], r.z[i]); }
-  return { D, RUAS, SIMPANG, BLOK, RINTANG, LINTAS, BERHENTI, cari, aspal, diSimpang, lega, where, kotak };
+  return { D, RUAS, SIMPANG, BUNDAR, BLOK, RINTANG, LINTAS, BERHENTI, cari, aspal, diSimpang, simpangDi, rintangDi, lega, where, kotak };
 }
 
 // ---------- 2. bahan: aspal, cat, tambalan, trotoar. Genangan memantulkan adegan lewat kamera cermin (hanya digambar saat basah)

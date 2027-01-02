@@ -39,7 +39,7 @@ async function muatKendaraan(daftar, kabar) {
 }
 // cat: material disalin per warna, dipakai bersama oleh semua kendaraan yang warnanya sama
 const CAT_C = {}; function warnai(g, c) { for (const m of g.userData.cat) { const a = m.userData.asli ||= m.material; m.material = c ? CAT_C[a.uuid + c] ||= (() => { const q = a.clone(), t = g.userData.gambar?.[c]; if (t) q.map = t; else q.color.set(c); return q; })() : a; } }
-const warnaModel = k => MODEL_C[k]?.warna || (MODEL[k]?.gambar ? Object.keys(MODEL[k].gambar) : []), pilihBobot = L => { let r = Math.random() * L.reduce((s, k) => s + (MODEL[k].c.bobot || 1), 0); return L.find(k => (r -= MODEL[k].c.bobot || 1) < 0) || L[0]; };
+const warnaModel = k => MODEL_C[k]?.warna || (MODEL[k]?.gambar ? Object.keys(MODEL[k].gambar) : []), pilihBobot = L => { const b = k => MODEL_C[k].bobot || 1; let r = Math.random() * L.reduce((s, k) => s + b(k), 0); return L.find(k => (r -= b(k)) < 0) || L[0]; };
 const modelAda = f => Object.keys(MODEL).filter(f);
 // Salinan siap pakai. o.warna = warna cat, o.penuh = jarak detail tidak dikurangi (motor pemain)
 function modelBaru(kunci, o = {}) {
@@ -63,9 +63,18 @@ function holderHp(u) { const H = new T.Group(), l = M(new T.PlaneGeometry(.076, 
 const cetakanGlb = () => Object.values(MODEL).flatMap(m => m.lv.map(q => q.a));
 // lampu rem dan sein kendaraan lain: material menyala dipakai bersama
 const NYALA_M = {}, nyalakan = (L, on, k) => { for (const n of L) { const a = n.userData.asli ||= n.material; n.material = on ? NYALA_M[a.uuid] ||= (() => { const q = a.clone(); if (!q.emissiveMap && !q.emissive.getHex()) q.emissive.set(k); q.emissiveIntensity = 7; return q; })() : a; } };
-const lampuRem = (u, on) => nyalakan(u.rem || [], on, '#ff1a10'), lampuSein = (u, on) => nyalakan(u.sein || [], on, '#ff8a00');
+const lampuRem = (u, on) => { u.remOn = on; nyalakan(u.rem || [], on, '#ff1a10'); }, lampuSein = (u, on) => { u.seinOn = on; nyalakan(u.sein || [], on, '#ff8a00'); };
 // lampu lebih terang di malam hari, lampu belakang motor pemain menyala saat mengerem
 let lampuL = -1; function lampuKendaraan(malam, u, rem) {
   if (Math.abs(malam - lampuL) > .03) { lampuL = malam; for (const a of cetakanGlb()) a.traverse(o => { if (o.isMesh && /^lampu/.test(o.material.name)) o.material.emissiveIntensity = 1 + malam * (o.material.name === 'lampu_belakang' ? 9 : 2); }); }
   for (const n of u.rem || []) { const a = n.userData.asli ||= n.material, m = n.userData.nyala ||= a.clone(); m.emissiveIntensity = 22; n.material = rem ? m : a; }
+}
+// ---------- kendaraan LAIN versi ringan (public/models/ramai/ramai.js): semuanya digambar belasan InstancedMesh, tidak perlu memuat .glb masing-masing
+// buat(jenis, kunci) menghasilkan Object3D kosong yang digerakkan lalu lintas. Motor pemain tetap memakai modelBaru()
+const WARNA_T = { merah: '#b3161b', hitam: '#1b1b1e', biru: '#1c4f9c', putih: '#eceae4', hijau: '#3f7d5a', krem: '#e3d3ac', kuning: '#e0a91c' };
+async function muatRamai(opsi) {
+  const d = MODEL_DIR + 'ramai/', { Ramai } = await import(new URL(d + 'ramai.js', document.baseURI).href), R = new Ramai(THREE, { loadAsync: async u => bacaGlb(await ambilBerkas(u)) }, d, { depanX: true, ...opsi }), UK = {}; await R.muat();
+  const warna = k => { const c = MODEL_C[k] || {}, L = c.warna || (c.tekstur || []).map(f => WARNA_T[f.match(/-([a-z]+)\.webp$/)?.[1]]).filter(Boolean); return L.length ? pick1(L) : undefined; };
+  const buat = (type, k) => { const o = { warna: warna(k) }; if (type === 'emak') Object.assign(o, { orang: 'wanita2', jaket: pick1(['#a13a86', '#b9503f', '#2f8f86']), helm: pick1(['#f3a9c4', '#e9e9e6', '#c9463d']) }); if (type === 'pemotor') { const q = Math.random(); Object.assign(o, q < .45 ? { orang: 'ojol', ...pick1([{ jaket: '#12803c', helm: '#12803c' }, { jaket: '#1d5fa8', helm: '#e9e9e6' }, { jaket: '#26272b', helm: '#1d1e22' }]) } : { orang: q < .72 ? 'pria1' : q < .95 ? 'pria2' : 'wanita2' }); } return R.baru(k, o); };
+  return { R, buat, hapus: g => R.hapus(g), ukuran: k => UK[k] ||= (g => (R.hapus(g), g.userData))(R.baru(k)), daftar: () => Object.keys(MODEL_C).filter(k => MODEL_C[k].bobot > 0) };
 }
