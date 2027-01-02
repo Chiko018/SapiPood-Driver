@@ -14,7 +14,7 @@ export class Aktor {
   sekali(n, { lebur = .2, cepat = 1 } = {}) { const a = this._mulai(n, lebur, false, cepat); return new Promise(ok => { this._s = { a, ok }; }); }
   get maju() { return this.now ? this.now.time / this.now.getClip().duration : 0; } // 0..1
   tunggu(dt) { return new Promise(ok => this.tugas.push({ t: dt, ok })); }
-  geser(obj, { p, ry }, lama) { const a = obj.position.clone(), r0 = obj.rotation.y; let d = ry === undefined ? 0 : ((ry - r0 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return new Promise(ok => this.tugas.push({ t: lama, n: lama, f: u => { u = u * u * (3 - 2 * u); if (p) obj.position.lerpVectors(a, p, u); obj.rotation.y = r0 + d * u; }, ok })); }
+  geser(obj, { p, ry }, lama) { const a = obj.position.clone(), r0 = obj.rotation.y; let d = ry === undefined ? 0 : ((ry - r0 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return new Promise(ok => this.tugas.push({ t: lama, n: lama, f: u => { u = u * u * (3 - 2 * u); if (p) obj.position.lerpVectors(a, p, u); if (ry !== undefined) obj.rotation.y = r0 + d * u; }, ok })); }
   perbarui(dt) {
     this.m.update(dt); for (const g of [...this.tugas]) { g.t -= dt; g.f?.(Math.min(1, 1 - Math.max(0, g.t) / g.n)); if (g.t <= 0) { this.tugas.splice(this.tugas.indexOf(g), 1); g.ok(); } }
     // menengok ke lawan bicara: kepala dan leher berputar halus, maksimal 55 derajat

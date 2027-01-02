@@ -196,7 +196,7 @@
     bengkel: ['d:bengkel', 'l:bengkel'], bengkelBeres: ['l:bengkelok', 'd:nuhun', 'l:sami'],
     kopi: ['d:kopi', 'l:kopi'], kopiBeres: ['d:nuhun', 'l:sami'],
     senggol: ['l:marah', 'd:maaf', 'l:maaf'],
-    parkir: ['l:parkir'], parkirKasih: ['d:parkirkasih', 'l:parkirnuhun'], parkirLebih: ['d:parkirlebih', 'l:parkirnuhun'], parkirNolak: ['d:parkirnolak', 'l:parkirmarah'], parkirKalah: ['l:parkirkalah'], parkirMenang: ['l:parkirmenang'],
+    parkir: ['l:parkir'], parkirKasih: ['d:parkirkasih', 'l:parkirnuhun'], parkirLebih: ['d:parkirlebih', 'l:parkirnuhun'], parkirNolak: ['d:parkirnolak', 'l:parkirmarah'], parkirKalah: ['l:parkirkalah'], parkirMenang: ['l:parkirmenang'], parkirSindir: ['d:menang'], parkirAduh: ['d:kalah'],
   };
 
   // alat = { ucap, pilih, nanti, AKU, jauh(s) }. Semuanya sudah ada di game.js

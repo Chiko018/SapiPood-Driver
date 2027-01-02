@@ -1,9 +1,9 @@
 // Tukang parkir: kadang muncul waktu pemain keluar dari resto membawa makanan. Hanya di kota Bandung.
-// Model, gerakan, dan urutan berantemnya dari public/models/orang/parkir.js (tidak diubah). Di sini: kapan muncul, di mana berdirinya, tombol, kamera, dan makanan yang dipegang.
+// Model, gerakan, dan urutan berantemnya dari public/models/orang/parkir.js. Di sini: kapan muncul, di mana berdirinya, tombol, kamera, dan makanan yang dipegang.
 // Semuanya baru diunduh kalau dia memang mau muncul (sekitar 3 MB), dicicil supaya gambar tidak tersendat.
 const JUKIR_K = { peluang: .3, biaya: 5000, lari: [6.5, 5.5, 4.5], buang: 32, kecuali: /^gang$/ };
 const KLIP_JUKIR = /^(diam|jalan|lari|bayar|terima_uang|kuda|tampol_kanan|tampol_kiri|kena_kanan|kena_kiri|kalah|kalah_duduk|bangun|menang|ngos_ngosan|tunggu|ngakak|marah|nyetop|nagih|atur|minta_maaf)$/;
-function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, hyp, norm, clamp, tanah, kini, ambilSuara, OB, durasi, akhir, uang, toast, hud, save, nanti }) {
+function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, PED, hyp, norm, clamp, tanah, kini, ambilSuara, unduhSuara, OB, durasi, akhir, uang, toast, hud, save, nanti }) {
   const DO = MODEL_DIR + DIR_O, el = id => document.getElementById(id), TEK = {}, LAYARJ = el('jukir'); let bahan = null, siapB = null, J = null, sisa = null;
   const napas = () => new Promise(r => requestAnimationFrame(() => r()));
   // ---------- mengunduh, sekali saja
@@ -23,7 +23,9 @@ function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, hyp, norm, clamp, tana
     const n = new DataView(buf).getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))); j.animations = j.animations.filter(a => re.test(a.name)); let s = new TextEncoder().encode(JSON.stringify(j)); const p = Math.ceil(s.length / 4) * 4, sisaB = new Uint8Array(buf, 20 + n), o = new Uint8Array(20 + p + sisaB.length), v = new DataView(o.buffer);
     o.fill(32, 20, 20 + p); o.set(new Uint8Array(buf, 0, 20)); o.set(s, 20); o.set(sisaB, 20 + p); v.setUint32(8, o.length, true); v.setUint32(12, p, true); return o.buffer;
   }
-  const siapkan = () => bahan ||= muat().catch(e => { bahan = null; console.warn('[jukir] ' + e.message); });
+  // semua kalimat yang mungkin dipakai diunduh sejak awal, supaya tidak telat
+  const suaraDulu = () => Object.keys(window.KATA || {}).filter(k => /^([cd]_parkir[a-z]*|d_(menang|kalah))\d+$/.test(k)).forEach(unduhSuara);
+  const siapkan = () => { suaraDulu(); return bahan ||= muat().catch(e => { bahan = null; console.warn('[jukir] ' + e.message); }); };
   // ---------- kapan dan di mana
   const jl = (x, z) => KT.J.cari(x, z, 10)?.r.jenis || '', bolehDi = (G, o) => S.uang >= JUKIR_K.biaya && !o.pk && !JUKIR_K.kecuali.test(jl(G.x, G.z)) && !JUKIR_K.kecuali.test(jl(o.r.x, o.r.z));
   // dipanggil waktu mulai mengambil makanan: diundi sekali per order
@@ -43,10 +45,12 @@ function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, hyp, norm, clamp, tana
   async function mulai(G, o, di) {
     o.jukir = 1; const B = siapB, f = G.foot, p = new B.TukangParkir(THREE, { loadAsync: async () => B.g }, klonTulang, MODEL_DIR), akar = new THREE.Group(), q = J = { G, o, p, akar, st: 'cegat', s: { g: p.grup, tg: 2, o: null } }; G.parkir = q; p.g = TEK; f.v = f.vn = 0; G.aksi = null;
     const hidup = () => J === q; await p.muat(); if (!hidup()) return; p.biaya = JUKIR_K.biaya; p._ucap = j => hidup() && ucapan(j); p.on = { suara: suaraJ, kemajuan: (d, s) => hidup() && daya(d, s), goyang: () => navigator.vibrate?.(25), uang: n => hidup() && bayaran(n) };
-    akar.position.set(f.x, f.y, f.z); akar.rotation.y = f.h - Math.PI / 2; scene.add(akar, p.grup); p.grup.position.set(di.x, tanah(di.x, di.z), di.z); OB().batal(); document.body.classList.add('parkir'); G.cyT = 0; q.tatap = [.55, -.55, .8, -.8, 1.1, -1.1, .3, -.3].map(k => ({ h: di.a + k, w: KT.sinarK(f.x, f.z, di.a + k + Math.PI, 3.9) - Math.max(0, 1.2 - garisM(G, f.x, f.z, -Math.cos(di.a + k), -Math.sin(di.a + k), 3.6)) - Math.abs(Math.abs(k) - .55) - tutup(f.x + Math.cos(di.a) * 1.5, f.z - Math.sin(di.a) * 1.5, f.x - Math.cos(di.a + k) * 3.6, f.z + Math.sin(di.a + k) * 3.6) * 2 - tutup(f.x, f.z, f.x - Math.cos(di.a + k) * 3.6, f.z + Math.sin(di.a + k) * 3.6) * 2 })).sort((a, b) => b.w - a.w)[0].h;
-    await p.cegat(akar, p.grup.position.clone()); if (!hidup()) return; q.st = 'pilih'; tampil();
+    akar.position.set(f.x, f.y, f.z); akar.rotation.y = f.h - Math.PI / 2; scene.add(akar, p.grup); p.grup.position.set(di.x, tanah(di.x, di.z), di.z); p.grup.rotation.y = p._arah(p.grup.position, akar.position); OB().batal(); document.body.classList.add('parkir'); G.cyT = 0; q.tatap = [.55, -.55, .8, -.8, 1.1, -1.1, .3, -.3].map(k => ({ h: di.a + k, w: KT.sinarK(f.x, f.z, di.a + k + Math.PI, 3.9) - Math.max(0, 1.2 - garisM(G, f.x, f.z, -Math.cos(di.a + k), -Math.sin(di.a + k), 3.6)) - Math.abs(Math.abs(k) - .55) - tutup(f.x + Math.cos(di.a) * 1.5, f.z - Math.sin(di.a) * 1.5, f.x - Math.cos(di.a + k) * 3.6, f.z + Math.sin(di.a + k) * 3.6) * 2 - tutup(f.x, f.z, f.x - Math.cos(di.a + k) * 3.6, f.z + Math.sin(di.a + k) * 3.6) * 2 })).sort((a, b) => b.w - a.w)[0].h;
+    suaraDulu(); await p.cegat(akar, p.grup.position.clone()); if (!hidup()) return; q.st = 'pilih'; tampil();
   }
-  function ucapan(j) { const q = J, s = q.s; if (j === 'cegat') OB().main('parkir', s, 'c'); else if (j === 'kalah') OB().main('parkirKalah', s, 'c'); else if (j === 'menang') OB().main('parkirMenang', s, 'c'); else if (j === 'makasih') Promise.resolve().then(() => J === q && selesai('bayar')); }
+  // habis berantem: gilirannya ditunggu parkir.js, jadi tidak ada yang saling potong
+  const UCAP_J = { sindir: 'parkirSindir', kalah: 'parkirKalah', aduh: 'parkirAduh', menang: 'parkirMenang' };
+  function ucapan(j) { const q = J, s = q.s; if (j === 'cegat') OB().main('parkir', s, 'c'); else if (UCAP_J[j]) return new Promise(ok => { OB().main(UCAP_J[j], s, 'c', { selesai: ok }); nanti(12, ok); }); else if (j === 'makasih') Promise.resolve().then(() => J === q && selesai('bayar')); }
   function bayaran(n) { uang(n); toast(n > 0 ? 'Dikasih Rp' + n.toLocaleString('id-ID') : 'Parkir Rp' + (-n).toLocaleString('id-ID'), n > 0 ? 'Tukang parkirnya minta damai' : J.st === 'gelut' ? 'Kalah sama koran' : 'Dibantu atur motornya', 2.4, n > 0 ? 'ok' : 'bad'); hud(1); }
   // makanan ditaruh dulu di tanah di sampingnya, diambil lagi setelah selesai. Ordernya sendiri tidak disentuh
   function taruhTas() { const { G, o, akar, p } = J, a = Math.atan2(-(p.grup.position.z - akar.position.z), p.grup.position.x - akar.position.x), m = BR.model(o.brg); BR.lepas(RD); if (!m) return; const k = [1, -1].map(s => a + s * 1.9).sort((x, y) => KT.sinarK(akar.position.x, akar.position.z, y, 1.2) - KT.sinarK(akar.position.x, akar.position.z, x, 1.2))[0]; const x = akar.position.x + Math.cos(k) * .75, z = akar.position.z - Math.sin(k) * .75; m.position.set(x, tanah(x, z) + .01, z); scene.add(m); J.tas = m; }
@@ -89,6 +93,13 @@ function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, hyp, norm, clamp, tana
     const [u, v] = [p.a, q.A].map(o => new THREE.Vector3().setFromMatrixPosition(o.tulang.Bip01Pelvis.matrixWorld)), lebar = Math.max(rasio < 1 ? 1.95 : 2.4, hyp(u.x - v.x, u.z - v.z) + 1.5); // yang jatuh terduduk tetap masuk gambar
     const f = 2 * Math.atan(Math.max(lebar / 2 / rasio, 1.18) / e) * 57.3; return { posisi: k.posisi, lihat: k.lihat, fov: clamp(f, 32, 74) };
   }
+  // orang di antara kamera dan adegannya. Pejalan kaki yang sudah disembunyikan baru muncul lagi setelah adegannya selesai dan tidak lagi menutupi pemain
+  const umpet = new Set(), antara = (x, z, px, pz) => { const c = cam.position, dx = px - c.x, dz = pz - c.z, l = hyp(dx, dz) || 1, m = ((x - c.x) * dx + (z - c.z) * dz) / l; return m > 0 && m < l - .2 && Math.abs((x - c.x) * dz - (z - c.z) * dx) / l < .8; }, mepet = (x, z) => hyp(x - cam.position.x, z - cam.position.z) < 1.3;
+  function menutup(x, z) { const q = J; if (!q || !q.p.a) return false; const a = q.akar.position, g = q.p.grup.position; return mepet(x, z) || [0, .5, 1].some(k => antara(x, z, a.x + (g.x - a.x) * k, a.z + (g.z - a.z) * k)); }
+  function saring() {
+    if (J) { for (const o of PED) if (menutup(o.x, o.z)) { o.g.visible = false; umpet.add(o.g); } return; } if (!umpet.size) return;
+    const G = kini(), c = G && (G.foot || G); for (const g of umpet) { const { x, z } = g.position; if (!g.parent || !c || !(G.ct > 0 || mepet(x, z) || antara(x, z, c.x, c.z))) { g.visible = true; umpet.delete(g); } }
+  }
   // ---------- tombol dan batang tenaga
   function tampil() { const s = J?.st; LAYARJ.hidden = !(s === 'pilih'); el('jkP').hidden = s !== 'pilih'; el('jkT').hidden = true; }
   function daya(d, s) { LAYARJ.hidden = el('jkT').hidden = !J.p.f; el('jkD').style.width = d * 100 + '%'; el('jkS').textContent = Math.ceil(s); if (d >= .985 || d <= .015 || s <= 0) LAYARJ.hidden = true; }
@@ -97,5 +108,5 @@ function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, hyp, norm, clamp, tana
   function tombol(k) { if (k === 'e' || k === 'enter' || k === ' ') return ketuk(); if (J.st === 'pilih' && (k === '1' || k === '2')) { pilih(k === '1'); return true; } return false; }
   // permainan berhenti di tengah adegan (pulang ke menu)
   function bersih() { if (J) { const q = J; J = null; q.G.parkir = null; if (q.p.a) buangP(q.p); scene.remove(q.akar); kembalikanRD(q); document.body.classList.remove('parkir'); tampil(); } buangSisa(); }
-  return { undi, cek, step, stepSisa, kamera, tombol, pilih, ketuk, bersih, siapkan, get kini() { return J; }, get sisa() { return sisa; }, get siap() { return !!siapB; } };
+  return { undi, cek, step, stepSisa, kamera, tombol, pilih, ketuk, bersih, siapkan, menutup, saring, get kini() { return J; }, get sisa() { return sisa; }, get siap() { return !!siapB; } };
 }
