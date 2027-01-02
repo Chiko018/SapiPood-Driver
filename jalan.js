@@ -6,7 +6,7 @@
 function buatJaringan(D) {
   const { hypot: hyp, atan2, cos, sin, min, max, abs, PI, floor, round, ceil } = Math, putar = a => ((a % (2 * PI)) + 2 * PI) % (2 * PI);
   const S = {}, SIMPANG = Object.entries(D.simpang).map(([id, s]) => { const b = s.bundaran; return S[id] = { id, x: s.titik[0], z: s.titik[1], sudut: s.sudut, lampu: !!s.lampu, cabang: [], ...(b && { pulau: b.pulau, lajur: b.lajur, luar: b.pulau + 2 + b.lajur * 3.5 }) }; });
-  const RUAS = [], RINTANG = [], BUNDAR = SIMPANG.filter(s => s.luar);
+  const RUAS = [], RINTANG = [], BUNDAR = SIMPANG.filter(s => s.luar), KOTA = !!D.zona; // KOTA: data sebesar satu kota. Blok dan lajurnya baru dihitung saat dibutuhkan
 
   // ---------- spline Catmull-Rom sentripetal lewat semua titik, lalu dicontoh ulang dengan jarak tetap
   for (const j of D.jalan) {
@@ -18,7 +18,7 @@ function buatJaringan(D) {
     }
     const di = s => { s = max(0, min(C.at(-1), s)); let a = 0, b = C.length - 1; while (b - a > 1) { const m = (a + b) >> 1; C[m] <= s ? a = m : b = m; } const k = (s - C[a]) / (C[b] - C[a] || 1); return [X[a] + (X[b] - X[a]) * k, Z[a] + (Z[b] - Z[a]) * k]; };
     const lajur = j.lajur, hw = j.lebar / 2, ll = (j.lebar - 2 * j.bahu) / lajur;
-    for (let b = 1; b < batas.length; b++) { const [s0, A] = batas[b - 1], [s1, B] = batas[b], L = s1 - s0, m = round(L / 2), r = { no: RUAS.length, jalan: j, id: j.id + (batas.length > 2 ? b : ''), nama: j.nama, jenis: j.jenis, lajur, ll, hw, bahu: j.bahu, trotoar: j.trotoar, L, m, ds: L / m, a: A, b: B, x: [], z: [], tx: [], tz: [] };
+    for (let b = 1; b < batas.length; b++) { const [s0, A] = batas[b - 1], [s1, B] = batas[b], L = s1 - s0, m = round(L / 2), r = { no: RUAS.length, jalan: j, id: j.id + (batas.length > 2 ? b : ''), nama: j.nama, jenis: j.jenis, mobil: j.mobil !== false, lajur, ll, hw, bahu: j.bahu, trotoar: j.trotoar, L, m, ds: L / m, a: A, b: B, x: [], z: [], tx: [], tz: [] };
       for (let i = 0; i <= m; i++) { const s = s0 + L * i / m, p = di(s), q = di(s - 1), w = di(s + 1), l = hyp(w[0] - q[0], w[1] - q[1]); r.x.push(p[0]); r.z.push(p[1]); r.tx.push((w[0] - q[0]) / l); r.tz.push((w[1] - q[1]) / l); }
       // titik pada jarak s dari awal ruas, digeser o meter ke kiri
       r.di = (s, o = 0) => { const u = max(0, min(L, s)) / r.ds, i = min(m - 1, floor(u)), k = u - i; let tx = r.tx[i] + (r.tx[i + 1] - r.tx[i]) * k, tz = r.tz[i] + (r.tz[i + 1] - r.tz[i]) * k; const l = hyp(tx, tz); tx /= l; tz /= l; return { x: r.x[i] + (r.x[i + 1] - r.x[i]) * k + tz * o, z: r.z[i] + (r.z[i + 1] - r.z[i]) * k - tx * o, tx, tz }; };
@@ -29,6 +29,7 @@ function buatJaringan(D) {
     }
   }
 
+  const BERHENTI = 6.1, TINGKAT = { utama: 5, biasa: 4, pabrik: 3, komplek: 2, gang: 1, sawah: 0 }; // BERHENTI: garis berhenti dari ujung ruas (sesudah zebra cross)
   // ---------- pojok simpang: busur yang menyinggung tepi dua jalan, atau tepi jalan dan lingkaran bundaran. Blok selalu di kiri arah jalan garis tepi
   const busur = (c, r, p, q, balik, k) => { const a = atan2(p.z - c.z, p.x - c.x), b = atan2(q.z - c.z, q.x - c.x), d = balik ? putar(b - a) : -putar(a - b), n = max(2, ceil(abs(d) * r / .8)), O = []; for (let i = 0; i <= n; i++) { const t = a + d * i / n, x = cos(t), z = sin(t); O.push({ x: c.x + x * r, z: c.z + z * r, nx: x * k, nz: z * k }); } return O; };
   for (const s of SIMPANG) {
@@ -37,18 +38,28 @@ function buatJaringan(D) {
       if (s.luar) { const cari = (c, k) => { const f = u => { const p = c.di(u, k * (c.hw + r)); return hyp(p.x - s.x, p.z - s.z) - s.luar - r; }; let a = 0, b = 0; while (f(b) < 0) b += .5; a = b - .5; for (let i = 0; i < 20; i++) { const m = (a + b) / 2; f(m) < 0 ? a = m : b = m; } return b; }, ua = cari(A, 1), ub = cari(B, -1), ca = A.di(ua, A.hw + r), cb = B.di(ub, -B.hw - r), t = c => { const l = hyp(c.x - s.x, c.z - s.z); return { x: s.x + (c.x - s.x) / l * s.luar, z: s.z + (c.z - s.z) / l * s.luar }; }, qa = t(ca), qb = t(cb);
         P = [...busur(ca, r, A.di(ua, A.hw), qa, 0, -1), ...busur(s, s.luar, qa, qb, 1, 1).slice(1), ...busur(cb, r, qb, B.di(ub, -B.hw), 0, -1).slice(1)]; A.sKa = ua; B.sKi = ub; A.qa = qa; B.qb = qb; }
       else if (abs(buka - PI) < .2) { A.sKa = B.sKi = 0; P = []; }
-      else { let u = 0, v = 0, ok = 0; const pa = [], pb = []; for (let t = 0; t < 60; t += .5) { pa.push(A.di(t, A.hw + r)); pb.push(B.di(t, -B.hw - r)); }
-        for (let i = 1; i < pa.length && !ok; i++) for (let k = 1; k < pb.length; k++) { const a = pa[i - 1], b = pa[i], c = pb[k - 1], d = pb[k], e = (b.x - a.x) * (d.z - c.z) - (b.z - a.z) * (d.x - c.x); if (abs(e) < 1e-9) continue; const g = ((c.x - a.x) * (d.z - c.z) - (c.z - a.z) * (d.x - c.x)) / e, h = ((c.x - a.x) * (b.z - a.z) - (c.z - a.z) * (b.x - a.x)) / e; if (g >= 0 && g <= 1 && h >= 0 && h <= 1) { u = (i - 1 + g) * .5; v = (k - 1 + h) * .5; ok = 1; break; } }
+      else { let u = 0, v = 0, ok = 0; const pa = [], pb = [], temu = (i, k) => { const a = pa[i - 1], b = pa[i], c = pb[k - 1], d = pb[k], e = (b.x - a.x) * (d.z - c.z) - (b.z - a.z) * (d.x - c.x); if (abs(e) < 1e-9) return 0; const g = ((c.x - a.x) * (d.z - c.z) - (c.z - a.z) * (d.x - c.x)) / e, h = ((c.x - a.x) * (b.z - a.z) - (c.z - a.z) * (b.x - a.x)) / e; if (g < 0 || g > 1 || h < 0 || h > 1) return 0; u = (i - 1 + g) * .5; v = (k - 1 + h) * .5; return ok = 1; };
+        // kedua tepi dijalani bersama dari tengah simpang, jadi titik temu yang dekat langsung ketemu
+        for (let n = 0; n < 120 && !ok; n++) { pa.push(A.di(n * .5, A.hw + r)); pb.push(B.di(n * .5, -B.hw - r)); for (let k = 1; k <= n && !ok; k++) temu(k, n) || (k < n && temu(n, k)); }
         if (!ok) throw new Error('roads.json: pojok simpang ' + s.id + ' tidak ketemu'); const c = A.di(u, A.hw + r); P = busur(c, r, A.di(u, A.hw), B.di(v, -B.hw), 0, -1); A.sKa = u; B.sKi = v; }
       const wa = A.r.trotoar, wb = B.r.trotoar; P.forEach((p, i) => { p.w = wa + (wb - wa) * i / max(1, P.length - 1); p.pojok = s; }); A.pojok = P; }
     for (const c of s.cabang) c.potong = max(c.sKa, c.sKi);
+    // mulut gang, komplek, dan sawah: jalan besarnya lewat terus, jadi tanpa zebra dan garis berhenti. terus = dua cabang jalan yang lewat itu
+    const t = KOTA && !s.luar && !s.lampu ? s.cabang.filter(c => s.cabang.some(q => q !== c && q.r.jalan === c.r.jalan)).sort((a, b) => TINGKAT[b.r.jenis] - TINGKAT[a.r.jenis]).slice(0, 2) : []; if (t.length === 2 && s.cabang.every(c => t.includes(c) || TINGKAT[c.r.jenis] < TINGKAT[t[0].r.jenis])) s.terus = t;
+    for (const c of s.cabang) c.henti = !s.terus ? BERHENTI : t.includes(c) ? .6 : 1.2;
   }
+
+  // gapura komplek berdiri 7 m dari mulut jalannya. Di situ jalannya melebar sedikit dan lajurnya menyamping, karena pos satpamnya di tengah
+  if (KOTA) for (const s of SIMPANG) for (const c of s.cabang) { const r = c.r, d = c === r.ca ? r.cb : r.ca; if (r.jenis === 'komplek' && !r.gerbang && s.cabang.some(q => TINGKAT[q.r.jenis] > 2) && r.L - c.potong - d.potong > 34) r.gerbang = { s: c.q ? r.L - c.potong - 7 : c.potong + 7, c }; }
+  const tonjol = (r, s, rata, landai) => { if (!r.gerbang) return 0; const k = 1 - (abs(s - r.gerbang.s) - rata) / landai; return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k); }, mekar = (r, s) => 1.1 * tonjol(r, s, 3.5, 3);
 
   // ---------- garis tepi tertutup di sekeliling tiap blok, dicontoh tiap 1 m. nx, nz = arah masuk ke blok
   const BLOK = [], pakai = new Set(), tepi = P => { const C = [0]; P = P.filter((p, i) => !i || hyp(p.x - P[i - 1].x, p.z - P[i - 1].z) > 1e-3); for (let i = 1; i <= P.length; i++) { const a = P[i - 1], b = P[i % P.length]; C.push(C[i - 1] + hyp(b.x - a.x, b.z - a.z)); } const L = C.at(-1), n = round(L / 2) * 2, O = []; for (let i = 0, k = 0; i < n; i++) { const s = L * i / n; while (C[k + 1] < s) k++; const a = P[k], b = P[(k + 1) % P.length], f = (s - C[k]) / (C[k + 1] - C[k] || 1); let nx = a.nx + (b.nx - a.nx) * f, nz = a.nz + (b.nz - a.nz) * f; const l = hyp(nx, nz) || 1; O.push({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, nx: nx / l, nz: nz / l, w: a.w + (b.w - a.w) * f, s, r: a.r, sr: a.r && b.r === a.r ? a.sr + (b.sr - a.sr) * f : a.sr, ar: a.ar, pojok: f < .5 ? a.pojok : b.pojok }); } return { P: O, L }; };
-  for (const r0 of RUAS) for (const a0 of [0, 1]) { if (pakai.has(r0.no * 2 + a0)) continue; let r = r0, a = a0, P = []; do {
-      pakai.add(r.no * 2 + a); const A = a ? r.cb : r.ca, B = a ? r.ca : r.cb, n = max(1, round((r.L - A.sKi - B.sKa) / 2)); for (let i = 0; i <= n; i++) { const u = A.sKi + (r.L - A.sKi - B.sKa) * i / n, p = A.di(u, -r.hw); P.push({ x: p.x, z: p.z, nx: p.tz, nz: -p.tx, w: r.trotoar, r, ar: a, sr: a ? r.L - u : u }); }
-      P.push(...B.pojok); r = B.kn.r; a = B.kn.q; } while (!pakai.has(r.no * 2 + a)); const b = tepi(P); let luas = 0; b.P.forEach((p, i) => { const q = b.P[(i + 1) % b.P.length]; luas += p.x * q.z - q.x * p.z; }); b.luar = luas > 0; BLOK.push(b); }
+  const sisiBlok = (P, r, a) => { const A = a ? r.cb : r.ca, B = a ? r.ca : r.cb, n = max(1, round((r.L - A.sKi - B.sKa) / 2)); for (let i = 0; i <= n; i++) { const u = A.sKi + (r.L - A.sKi - B.sKa) * i / n, p = A.di(u, -r.hw); P.push({ x: p.x, z: p.z, nx: p.tz, nz: -p.tx, w: r.trotoar, r, ar: a, sr: a ? r.L - u : u }); } P.push(...B.pojok); };
+  for (const r0 of RUAS) for (const a0 of [0, 1]) { if (pakai.has(r0.no * 2 + a0)) continue; let r = r0, a = a0; const sisi = []; do { pakai.add(r.no * 2 + a); sisi.push([r, a]); const B = a ? r.ca : r.cb; r = B.kn.r; a = B.kn.q; } while (!pakai.has(r.no * 2 + a));
+    if (!KOTA) { const P = []; for (const [r, a] of sisi) sisiBlok(P, r, a); const b = tepi(P); let luas = 0; b.P.forEach((p, i) => { const q = b.P[(i + 1) % b.P.length]; luas += p.x * q.z - q.x * p.z; }); b.luar = luas > 0; BLOK.push(b); continue; }
+    // kota: cukup daftar sisinya, kotak batasnya, dan luasnya. titik() menghitung garis tepinya waktu petaknya dibangun
+    const b = { sisi, k: [1e9, 1e9, -1e9, -1e9], titik() { const P = []; for (const [r, a] of sisi) sisiBlok(P, r, a); return P; } }; let luas = 0, px, pz; for (const [r, a] of sisi) for (let i = 0; i <= r.m; i++) { const n = a ? r.m - i : i, x = r.x[n], z = r.z[n]; if (px !== undefined) luas += px * z - x * pz; px = x; pz = z; b.k[0] = min(b.k[0], x); b.k[1] = min(b.k[1], z); b.k[2] = max(b.k[2], x); b.k[3] = max(b.k[3], z); } luas += px * sisi[0][0].z[sisi[0][1] ? sisi[0][0].m : 0] - sisi[0][0].x[sisi[0][1] ? sisi[0][0].m : 0] * pz; b.luar = luas > 0; b.no = BLOK.length; BLOK.push(b); }
   for (const s of SIMPANG) if (s.pulau) { const n = round(s.pulau * 2 * PI / 2) * 2, P = []; for (let i = 0; i < n; i++) { const t = -i / n * 2 * PI; P.push({ x: s.x + cos(t) * s.pulau, z: s.z + sin(t) * s.pulau, nx: -cos(t), nz: -sin(t), w: 1.6, s: i * s.pulau * 2 * PI / n }); } s.tepi = { P, L: s.pulau * 2 * PI, pulau: s }; }
 
   // isi aspal di simpang: poligon tertutup dari garis potong tiap cabang dan pojoknya
@@ -67,7 +78,7 @@ function buatJaringan(D) {
   function cari(x, z, jauh = 24, saring) { let B = -1, bd = jauh * jauh; const a0 = floor(x / GK), b0 = floor(z / GK), n = ceil(jauh / GK); for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b++) for (const q of kisi.get(kk(a, b)) || KOSONG) { const r = RUAS[floor(q / 4096)], i = q & 4095, d = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (d < bd && (!saring || saring(r))) { bd = d; B = q; } }
     if (B < 0) return null; const r = RUAS[floor(B / 4096)], i = B & 4095, dx = x - r.x[i], dz = z - r.z[i], tx = r.tx[i], tz = r.tz[i], s = max(0, min(r.L, i * r.ds + dx * tx + dz * tz)), p = r.di(s), o = (x - p.x) * p.tz - (z - p.z) * p.tx; return { r, s, o, d: hyp(x - p.x, z - p.z), tx: p.tx, tz: p.tz, x: p.x, z: p.z }; }
   const diSimpang = (x, z, l = 0) => simpangDi(x, z).find(s => { const d = hyp(x - s.x, z - s.z); return s.luar ? d < s.luar + l : d < 40 && s.isi.some(P => didalam(P, x, z)); });
-  function aspal(x, z) { for (const s of simpangDi(x, z)) { const d = hyp(x - s.x, z - s.z); if (s.luar) { if (d < s.luar) return d > s.pulau; } if (d < 60 && s.isi.some(P => didalam(P, x, z))) return true; } const q = cari(x, z, 12); return !!q && abs(q.o) < q.r.hw && q.d < q.r.hw + .01; }
+  function aspal(x, z) { for (const s of simpangDi(x, z)) { const d = hyp(x - s.x, z - s.z); if (s.luar) { if (d < s.luar) return d > s.pulau; } if (d < 60 && s.isi.some(P => didalam(P, x, z))) return true; } const q = cari(x, z, 12); if (!q) return false; const h = q.r.hw + mekar(q.r, q.s); return abs(q.o) < h && q.d < h + .01; }
   // jarak ke tepi luar trotoar terdekat, dicari sampai 100 m. Negatif = masih di jalan atau trotoar. Dipakai supaya bangunan tidak masuk jalan
   const lega = (x, z) => { let d = 1e9; const a0 = floor(x / GK), b0 = floor(z / GK); for (let n = 0; n < 6 && d > (n - 1) * GK - 13; n++) for (let a = a0 - n; a <= a0 + n; a++) for (let b = b0 - n; b <= b0 + n; b += max(a, 2 * a0 - a) === a0 + n ? 1 : 2 * n) for (const q of kisi.get(kk(a, b)) || KOSONG) { const r = RUAS[floor(q / 4096)], i = q & 4095; d = min(d, hyp(r.x[i] - x, r.z[i] - z) - r.hw - r.trotoar); } for (const s of BUNDAR) d = min(d, hyp(s.x - x, s.z - z) - s.luar - 4); return d; };
   const where = (x, z) => { const s = diSimpang(x, z), q = cari(x, z, 40); return s?.luar ? 'Bundaran' : q ? q.r.nama : ''; };
@@ -78,18 +89,19 @@ function buatJaringan(D) {
     for (let i = 0; i < n; i++) { const a = max(0, i - 1), b = min(n - 1, i + 1), x = g.x[b] - g.x[a], z = g.z[b] - g.z[a], l = hyp(x, z); g.dx[i] = x / l; g.dz[i] = z / l; } if (e.d0) { [g.dx[0], g.dz[0]] = e.d0; [g.dx[n - 1], g.dz[n - 1]] = e.d1; }
     // batas laju dari lengkungnya, sudah termasuk jarak mengerem sebelum tikungan
     for (let i = 0; i < n; i++) { const a = max(0, i - 2), b = min(n - 1, i + 2), w = abs(atan2(g.dx[a] * g.dz[b] - g.dz[a] * g.dx[b], g.dx[a] * g.dx[b] + g.dz[a] * g.dz[b])) / ((b - a) * ds); g.v[i] = min(14, Math.sqrt(ALAT / max(w, .004))); } for (let i = n - 1; i--;) g.v[i] = min(g.v[i], Math.sqrt(g.v[i + 1] ** 2 + 4 * ds)); LINTAS.push(g); return g; };
-  const BERHENTI = 6.1; // garis berhenti dari ujung ruas (sesudah zebra cross)
-  for (const r of RUAS) for (const a of [0, 1]) { const A = a ? r.cb : r.ca, B = a ? r.ca : r.cb, nl = r.lajur / 2, K = []; for (let q = 0; q < nl; q++) { const P = [], n = round((r.L - A.potong - B.potong - BERHENTI) / 1); for (let i = 0; i <= n; i++) P.push(A.di(A.potong + (r.L - A.potong - B.potong - BERHENTI) * i / n, -(q + .5) * r.ll)); K.push(buatLintas(P, { ruas: r, arah: a, q, tepi: q === nl - 1, kiri: r.hw - (q + .5) * r.ll, ke: B, dari: A })); } K.forEach((g, q) => { g.saudara = [K[q - 1], K[q + 1]].filter(Boolean); }); (B.masuk ||= []).push(...K); (A.keluar ||= []).push(...K); }
+  const lajurRuas = r => { if (r.lintas || !r.mobil) return r.lintas || []; r.lintas = []; for (const a of [0, 1]) { const A = a ? r.cb : r.ca, B = a ? r.ca : r.cb, nl = r.lajur / 2, K = []; for (let q = 0; q < nl; q++) { const P = [], n = max(2, round((r.L - A.potong - B.potong - B.henti) / 1)); for (let i = 0; i <= n; i++) { const u = A.potong + (r.L - A.potong - B.potong - B.henti) * i / n; P.push(A.di(u, -(q + .5) * r.ll - 1.5 * tonjol(r, a ? r.L - u : u, 3, 8))); } K.push(buatLintas(P, { ruas: r, arah: a, q, tepi: q === nl - 1, kiri: r.hw - (q + .5) * r.ll, ke: B, dari: A })); } K.forEach((g, q) => { g.saudara = [K[q - 1], K[q + 1]].filter(Boolean); if (KOTA) { const L = g.next; Object.defineProperty(g, 'next', { get() { lintasSimpang(B.s); return L; } }); g.tambahNext = c => L.push(c); } }); (B.masuk ||= []).push(...K); (A.keluar ||= []).push(...K); r.lintas.push(...K); } return r.lintas; };
+  if (!KOTA) RUAS.forEach(lajurRuas);
   const bez = (a, b, c, d, n) => { const O = []; for (let i = 0; i <= n; i++) { const t = i / n, k = 1 - t, [p, q, r, s] = [k * k * k, 3 * k * k * t, 3 * k * t * t, t * t * t]; O.push({ x: p * a[0] + q * b[0] + r * c[0] + s * d[0], z: p * a[1] + q * b[1] + r * c[1] + s * d[1] }); } return O; };
-  for (const s of SIMPANG) for (const A of s.cabang) for (const B of s.cabang) { if (A === B) continue;
+  function lintasSimpang(s) { if (s.lintas) return; s.lintas = 1; const C = s.cabang.filter(c => c.r.mobil); C.forEach(c => lajurRuas(c.r)); for (const A of C) for (const B of C) { if (A === B) continue;
     const jam = putar(B.arah - A.arah), sisi = s.luar ? (jam < 2 ? 1 : jam > 4 ? -1 : 0) : abs(jam - PI) < .45 ? 0 : jam < PI ? 1 : -1, nm = A.masuk.length, nk = B.keluar.length;
     for (const g of A.masuk) { if (nm > 1 && (s.luar ? (sisi === 1) !== g.tepi : (sisi === 1 && !g.tepi) || (sisi === -1 && g.q))) continue; const h = B.keluar[nk > 1 ? sisi === 1 || (sisi === 0 && g.tepi) ? nk - 1 : 0 : 0], n = g.n - 1, p = [g.x[n], g.z[n]], d = [g.dx[n], g.dz[n]], q = [h.x[0], h.z[0]], e = [h.dx[0], h.dz[0]]; let P;
       if (s.luar) { const R = sisi === 1 ? s.luar - 1 - 1.75 : s.pulau + 1 + 1.75, D1 = 9 / R + .18, t0 = A.arah + D1, t1 = A.arah + jam - D1, el = [cos(t0), sin(t0)], ex = [cos(t1), sin(t1)], a = [s.x + el[0] * R, s.z + el[1] * R], b = [s.x + ex[0] * R, s.z + ex[1] * R], l = hyp(a[0] - p[0], a[1] - p[1]) * .42, m = hyp(b[0] - q[0], b[1] - q[1]) * .42; P = bez(p, [p[0] + d[0] * l, p[1] + d[1] * l], [a[0] + el[1] * l, a[1] - el[0] * l], a, 20); for (let t = t0 + .05; t < t1; t += .05) P.push({ x: s.x + cos(t) * R, z: s.z + sin(t) * R }); P.push(...bez(b, [b[0] - ex[1] * m, b[1] + ex[0] * m], [q[0] - e[0] * m, q[1] - e[1] * m], q, 20)); }
       else { const l = hyp(q[0] - p[0], q[1] - p[1]) * (sisi ? .5 : .36); P = bez(p, [p[0] + d[0] * l, p[1] + d[1] * l], [q[0] - e[0] * l, q[1] - e[1] * l], q, 30); }
-      const c = buatLintas(P, { simpang: s, dariC: A, keC: B, sisi, d0: d, d1: e }); c.next.push(h); g.next.push(c); } }
+      const c = buatLintas(P, { simpang: s, dariC: A, keC: B, sisi, d0: d, d1: e }); c.next.push(h); g.tambahNext ? g.tambahNext(c) : g.next.push(c); } } }
+  if (!KOTA) SIMPANG.forEach(lintasSimpang);
 
   const kotak = [1e9, 1e9, -1e9, -1e9]; for (const r of RUAS) for (let i = 0; i <= r.m; i++) { kotak[0] = min(kotak[0], r.x[i]); kotak[1] = min(kotak[1], r.z[i]); kotak[2] = max(kotak[2], r.x[i]); kotak[3] = max(kotak[3], r.z[i]); }
-  return { D, RUAS, SIMPANG, BUNDAR, BLOK, RINTANG, LINTAS, BERHENTI, cari, aspal, diSimpang, simpangDi, rintangDi, lega, where, kotak };
+  return { D, RUAS, SIMPANG, BUNDAR, BLOK, RINTANG, LINTAS, BERHENTI, TINGKAT, mekar, lajurRuas, cari, aspal, diSimpang, simpangDi, rintangDi, lega, where, kotak };
 }
 
 // ---------- 2. bahan: aspal, cat, tambalan, trotoar. Genangan memantulkan adegan lewat kamera cermin (hanya digambar saat basah)
