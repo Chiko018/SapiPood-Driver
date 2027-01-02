@@ -101,13 +101,13 @@ const HP_T = tex(128, 256, (g, w, h) => { g.fillStyle = '#fff6e6'; g.fillRect(0,
 const KARDUS_T = tex(256, 192, (g, w, h) => { g.fillStyle = '#c0935c'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8d6ae'; g.fillRect(w / 2 - 18, 0, 36, h); g.fillStyle = '#fff'; g.fillRect(12, 96, 92, 76); g.fillStyle = '#222'; for (let i = 0; i < 16; i++) g.fillRect(20 + i * 5, 104, i % 3 + 1, 26); for (let i = 0; i < 3; i++) g.fillRect(20, 138 + i * 10, 70 - i * 14, 4); cowLogo(g, 206, 52, .09); });
 function kardus() { const g = new T.Group(), b = box(.30, .22, .22, new T.MeshStandardMaterial({ map: KARDUS_T, roughness: .9 }), 0, -.24); g.add(b, tube([-.09, -.13, 0], [-.05, .01, 0], .004, BLACK), tube([.09, -.13, 0], [.05, .01, 0], .004, BLACK), tube([-.05, .01, 0], [.05, .01, 0], .005, BLACK)); return g; }
 // ---------- motor: bentuknya dari public/models, di sini hanya sifatnya
-// glb = kunci di vehicles.json. max = kecepatan puncak, tarik = akselerasi, irit dan linc = nilai garasi
+// glb = kunci di vehicles.json. max = kecepatan puncak, tarik = akselerasi, irit dan linc = nilai garasi, harga = rupiah. Urutannya urutan di garasi, yang pertama motor awal
 const MOTOR = [
-  { id: 'vario', glb: 'motor', name: 'Vario', desc: 'Serba pas. Cukup kencang, cukup irit, enak dibawa seharian.', max: 22.5, tarik: 1, irit: 6.4, linc: 7.2, badan: .95, suara: 86 },
-  { id: 'soulgt', glb: 'soulgt', name: 'Soul GT', desc: 'Paling lincah. Gampang nyelip dan irit, tapi kalah di jalan lurus.', max: 20.5, tarik: 1.08, irit: 8.6, linc: 9.6, badan: 1.05, suara: 98 },
-  { id: 'nmax', glb: 'nmax', name: 'NMAX', desc: 'Badan besar dan stabil. Kencang dan kuat, tapi kurang lincah di gang.', max: 25, tarik: 1.16, irit: 5, linc: 5.4, badan: .72, suara: 74 },
-  { id: 'rxking', glb: 'rxking', name: 'RX King', desc: '2-tak paling kencang. Ngebul, berisik, dan bensinnya cepat habis.', max: 27.5, tarik: 1.4, irit: 2.9, linc: 6, badan: .9, dua: 1 },
-  { id: 'cub', glb: 'cub', name: 'Super Cub', desc: 'Paling irit sekota dan badannya bandel. Santai aja, nggak buat ngebut.', max: 18, tarik: .78, irit: 10.5, linc: 8.2, badan: .7, suara: 92 }
+  { id: 'cub', glb: 'cub', name: 'Super Kap', harga: 0, desc: 'Paling irit sekota dan badannya bandel. Santai aja, nggak buat ngebut.', max: 18, tarik: .78, irit: 10.5, linc: 8.2, badan: .7, suara: 92 },
+  { id: 'soulgt', glb: 'soulgt', name: 'Seoul GT', harga: 250000, desc: 'Paling lincah. Gampang nyelip dan irit, tapi kalah di jalan lurus.', max: 20.5, tarik: 1.08, irit: 8.6, linc: 9.6, badan: 1.05, suara: 98 },
+  { id: 'vario', glb: 'motor', name: 'Vareo', harga: 500000, desc: 'Serba pas. Cukup kencang, cukup irit, enak dibawa seharian.', max: 22.5, tarik: 1, irit: 6.4, linc: 7.2, badan: .95, suara: 86 },
+  { id: 'nmax', glb: 'nmax', name: 'Enmek', harga: 1000000, desc: 'Badan besar dan stabil. Kencang dan kuat, tapi kurang lincah di gang.', max: 25, tarik: 1.16, irit: 5, linc: 5.4, badan: .72, suara: 74 },
+  { id: 'rxking', glb: 'rxking', name: 'RX Kong', harga: 1750000, desc: '2-tak paling kencang. Ngebul, berisik, dan bensinnya cepat habis.', max: 27.5, tarik: 1.4, irit: 2.9, linc: 6, badan: .9, dua: 1 }
 ];
 // Tas antar
 const TAS_MATS = (() => {

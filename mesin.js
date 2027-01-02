@@ -1,4 +1,4 @@
-// Suara mesin dan asap knalpot. RX King: 2-tak, lima gigi. Motor lain: matic, suaranya naik halus.
+// Suara mesin dan asap knalpot. RX Kong: 2-tak, lima gigi. Motor lain: matic, suaranya naik halus.
 const GIGI = [0, 4.6, 9.2, 14.2, 19.6, 99];
 function buatMesin(AC) {
   const tuju = (p, v, d = .05) => p.setTargetAtTime(v, AC.currentTime, d), gain = (v, ke) => { const g = AC.createGain(); g.gain.value = v; g.connect(ke); return g; };
