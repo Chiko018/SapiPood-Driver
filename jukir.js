@@ -11,17 +11,12 @@ function buatJukir({ scene, cam, KT, RD, BR, S, R3, CARS, PED, hyp, norm, clamp,
     const M = import(new URL(DO + 'parkir.js', document.baseURI).href), A = import(new URL(DO + 'aktor.js', document.baseURI).href), fp = ambilBerkas(DO + 'parkir.glb'), fb = ambilBerkas(DO + ORANG_J.driver.fileBerantem), lv = TOKOH.driver.lv[0];
     const g = await bacaGlb(hanyaKlip(await fp, KLIP_JUKIR)); await napas(); for (const k of g.animations) { ringkas(k, g.scene); await napas(); }
     const b = await bacaGlb(hanyaKlip(await fb, KLIP_JUKIR)); await napas(); const klip = []; for (const k of b.animations) { klip.push(ringkas(k, lv.a)); await napas(); }
-    while (!lv.klip.bayar) await new Promise(r => setTimeout(r, 300));
+    if (!await muatAksi('box')) throw new Error('klip bayar gagal diunduh');
     const X = new Set(); g.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; for (const k in o.material) if (o.material[k]?.isTexture) X.add(o.material[k]); }); for (const x of X) { R3.initTexture(x); await napas(); }
     const c = document.createElement('canvas'); c.width = c.height = 4; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })), K = new THREE.Group(); K.add(g.scene, sp); // gambar "PLAK!" disiapkan sekalian, supaya pukulan pertama tidak tersendat
     await Promise.race([R3.compileAsync(K, cam, scene).catch(() => { }), new Promise(r => setTimeout(r, 4000))]); K.remove(g.scene);
     for (const n of ['peluit', 'plak1', 'plak2', 'buk', 'koin', 'pusing']) ambilSuara(n);
     const { TukangParkir } = await M, { Aktor } = await A; return siapB = { g, klip, TukangParkir, Aktor };
-  }
-  // klip yang tidak dipakai dibuang sebelum dibaca, supaya bacanya sebentar
-  function hanyaKlip(buf, re) {
-    const n = new DataView(buf).getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))); j.animations = j.animations.filter(a => re.test(a.name)); let s = new TextEncoder().encode(JSON.stringify(j)); const p = Math.ceil(s.length / 4) * 4, sisaB = new Uint8Array(buf, 20 + n), o = new Uint8Array(20 + p + sisaB.length), v = new DataView(o.buffer);
-    o.fill(32, 20, 20 + p); o.set(new Uint8Array(buf, 0, 20)); o.set(s, 20); o.set(sisaB, 20 + p); v.setUint32(8, o.length, true); v.setUint32(12, p, true); return o.buffer;
   }
   // semua kalimat yang mungkin dipakai diunduh sejak awal, supaya tidak telat
   const suaraDulu = () => Object.keys(window.KATA || {}).filter(k => /^([cd]_parkir[a-z]*|d_(menang|kalah))\d+$/.test(k)).forEach(unduhSuara);

@@ -91,6 +91,8 @@ output{text-align:center;color:#fff;text-shadow:0 1px 4px #000c;font-size:14px;l
 @keyframes getar{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 #nk{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:0 12px}#nk button{font-size:15px;min-height:44px;padding:4px 13px}#nk .on{background:var(--y)}
 .santai #setir,.santai #panah,.santai #bGas,.santai #bRem,.santai #bKlakson,.santai #aksi,.santai #ctl output{display:none!important}
+/* isi bensin di SapiGas: angka yang sama dengan layar pompanya */
+#pom{position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;background:#14200ee0;color:#d6eca9;border-radius:16px;padding:8px 20px 9px;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums;min-width:170px}#pom[hidden]{display:none}#pom b{font-size:25px;line-height:1.15}#pom span{font-size:17px;font-weight:700}#pom small{font-size:13px;color:#fff;margin-top:2px}
 /* tukang parkir: dua tombol besar, lalu batang adu tenaga */
 .parkir :is(#setir,#panah,#bGas,#bRem,#bKlakson,#aksi,#ctl,#belok,#misi,#chat,#bHp,#zo){display:none!important}
 #jukir{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:grid;justify-items:center;padding:0 14px;pointer-events:none}#jukir[hidden],#jkP[hidden],#jkT[hidden]{display:none}

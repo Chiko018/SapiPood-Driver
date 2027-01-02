@@ -17,23 +17,25 @@ const AKSESORI = [ // isi: [id, nama, harga, warna lampu kolong]
 const GAMBAR_AKS = AKSESORI.filter(k => k.id !== 'kolong').flatMap(k => k.isi.map(q => q[0])), KLAKSON_AKS = { telolet: 'telolet', toa: 'toa' };
 const barangAks = id => { for (const k of AKSESORI) for (const q of k.isi) if (q[0] === id) return { kat: k.id, id, nama: q[1], harga: q[2], warna: q[3] }; };
 
+const KHUSUS = /^(lampu_biled|ring_biled|lampu_tembak|led_speaker|layar_hp|layar_pompa)$/;
+// bagian polos (tanpa gambar) dalam satu benda digambar sekali saja: warna, kasar, dan logamnya dipindah ke palet kecil. Bentuk dan rupanya tetap
+function satukan(akar) {
+  const G = []; akar.traverse(o => { const L = o.children.filter(n => n.isMesh && !n.material.map && !n.material.transparent && !n.material.emissive.getHex() && !n.material.clearcoat && !KHUSUS.test(n.material.name) && !n.children.length); for (const sisi of [0, 2]) { const q = L.filter(n => n.material.side === sisi); if (q.length > 1) G.push([o, q, sisi]); } });
+  for (const [o, L, sisi] of G) {
+    const N = L.length, c = new Uint8Array(N * 4), r = new Uint8Array(N * 4), p = [], n = [], uv = [], ix = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    L.forEach((m, i) => { const q = m.material, h = q.color.getHex(THREE.SRGBColorSpace), g = m.geometry, a = g.attributes, b0 = p.length / 3; c.set([h >> 16, h >> 8 & 255, h & 255, 255], i * 4); r.set([255, Math.round(q.roughness * 255), Math.round(q.metalness * 255), 255], i * 4); m.updateMatrix(); nm.getNormalMatrix(m.matrix);
+      for (let k = 0; k < a.position.count; k++) { v.fromBufferAttribute(a.position, k).applyMatrix4(m.matrix); p.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, k).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); uv.push((i + .5) / N, .5); } if (g.index) for (let k = 0; k < g.index.count; k++) ix.push(b0 + g.index.getX(k)); else for (let k = 0; k < a.position.count; k++) ix.push(b0 + k); m.removeFromParent(); g.dispose(); });
+    const pal = (d, cs) => { const t = new THREE.DataTexture(d, N, 1); t.colorSpace = cs; t.needsUpdate = true; return t; }, rm = pal(r, THREE.NoColorSpace), g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(ix);
+    const M = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'gabungan', map: pal(c, THREE.SRGBColorSpace), roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1, side: sisi })); o.add(M);
+  }
+}
+
 function buatAksesoris({ S, layar }) {
   // rapikan simpanan: hanya barang yang dikenal, dan yang terpasang harus yang dimiliki
   const A0 = S.aks && typeof S.aks === 'object' ? S.aks : {}, PUNYA = AKSESORI.flatMap(k => k.isi.map(q => q[0])).filter(id => Array.isArray(A0.punya) && A0.punya.includes(id)), PASANG = {};
   for (const m of MOTOR) { PASANG[m.id] = {}; const q = A0.pasang?.[m.id] || {}; for (const k of AKSESORI) if (PUNYA.includes(q[k.id]) && barangAks(q[k.id]).kat === k.id) PASANG[m.id][k.id] = q[k.id]; } S.aks = { punya: PUNYA, pasang: PASANG };
-  let aks = null, janji = null; const di = id => S.aks.pasang[id] || {}, KHUSUS = /^(lampu_biled|ring_biled|lampu_tembak|led_speaker|layar_hp)$/;
+  let aks = null, janji = null; const di = id => S.aks.pasang[id] || {};
   const muat = () => janji ||= import(new URL(MODEL_DIR + 'aksesori/aksesori.js', document.baseURI).href).then(async ({ Aksesori }) => { const a = new Aksesori(THREE, { loadAsync: async u => { const g = await bacaGlb(await ambilBerkas(u)); satukan(g.scene); return g; } }, MODEL_DIR + 'aksesori/'); await a.data(); return aks = a; }).catch(e => { janji = null; throw e; });
-  // bagian polos (tanpa gambar) dalam satu benda digambar sekali saja: warna, kasar, dan logamnya dipindah ke palet kecil. Bentuk dan rupanya tetap
-  function satukan(akar) {
-    const G = []; akar.traverse(o => { const L = o.children.filter(n => n.isMesh && !n.material.map && !n.material.transparent && !n.material.emissive.getHex() && !n.material.clearcoat && !KHUSUS.test(n.material.name) && !n.children.length); for (const sisi of [0, 2]) { const q = L.filter(n => n.material.side === sisi); if (q.length > 1) G.push([o, q, sisi]); } });
-    for (const [o, L, sisi] of G) {
-      const N = L.length, c = new Uint8Array(N * 4), r = new Uint8Array(N * 4), p = [], n = [], uv = [], ix = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
-      L.forEach((m, i) => { const q = m.material, h = q.color.getHex(THREE.SRGBColorSpace), g = m.geometry, a = g.attributes, b0 = p.length / 3; c.set([h >> 16, h >> 8 & 255, h & 255, 255], i * 4); r.set([255, Math.round(q.roughness * 255), Math.round(q.metalness * 255), 255], i * 4); m.updateMatrix(); nm.getNormalMatrix(m.matrix);
-        for (let k = 0; k < a.position.count; k++) { v.fromBufferAttribute(a.position, k).applyMatrix4(m.matrix); p.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, k).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); uv.push((i + .5) / N, .5); } if (g.index) for (let k = 0; k < g.index.count; k++) ix.push(b0 + g.index.getX(k)); else for (let k = 0; k < a.position.count; k++) ix.push(b0 + k); m.removeFromParent(); g.dispose(); });
-      const pal = (d, cs) => { const t = new THREE.DataTexture(d, N, 1); t.colorSpace = cs; t.needsUpdate = true; return t; }, rm = pal(r, THREE.NoColorSpace), g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['normal', n, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(ix);
-      const M = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'gabungan', map: pal(c, THREE.SRGBColorSpace), roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1, side: sisi })); o.add(M);
-    }
-  }
   // box di belakang motor, ukurannya sama dengan tas() di models.js
   const kotak = new THREE.BoxGeometry(.51, .485, .45).translate(0, .2425, 0); function boxSemu(akar, glb) { const m = { isMesh: true, geometry: kotak, matrixWorld: new THREE.Matrix4() }; return { updateWorldMatrix() { m.matrixWorld.copy(akar.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(...MODEL_C[glb].titikBox)); }, traverse(f) { f(m); } }; }
   // samakan isi motor (hasil modelBaru) dengan set { kategori: id }. Boleh dipanggil berulang, yang sudah sama dilewati
