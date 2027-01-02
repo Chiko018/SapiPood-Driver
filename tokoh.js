@@ -66,7 +66,7 @@ function tokohBaru(nama, o = {}, klip = 'diam') {
       if (!o.penuh) LOD_O.push({ g, U, d: M.lv[1]?.d || 1e9 }); U.badan = a; U.tulang = BN; U.warna(warna); tata(); baru = 1; fade = 0; U.step(0); },
     tampak(i, bayang) { if (i !== U.tingkat) { U.tingkat = i; tata(); } if (bayang !== U.bayang) { U.bayang = bayang; for (const q of jala) q.n.castShadow = bayang && !q.n.material.transparent; } }, tata,
     warna(w) { Object.assign(warna, w); const f = (m, k, a) => { for (const q of jala) if (q.m === m) gantiGambar(q.n, a); }; f('badan', 0, warna.jaket && warna.jaket !== 'oranye' ? 'jaket-' + warna.jaket : null); f('helm', 0, warna.helm && warna.helm !== 'oranye' ? 'helm-' + warna.helm : null); f('kepala', 0, nama === 'driver' && warna.wajah && warna.wajah !== 'oranye' ? 'wajah-' + warna.wajah : null); if (o.cat) for (const q of jala) if (q.m === 'badan') catBaju(q.n, o.cat); },
-    pakaiHelm(v) { hl = v; tata(); },
+    pakaiHelm(v) { hl = v; if (U.helm) U.helm.visible = v; tata(); },
     gerak(v, bawa) { langkah(U, v, TOKOH[nama]?.kec || { jalan: 1.4, lari: 3.07 }, bawa ? 'bawa_' : ''); },
     main(n, p = {}) { if (n === cur && !p.ulang) return; cur = n; baru = 1; ct = 0; fade = p.fade ?? .22; U.lanjut = p.lanjut; U.laju = p.laju || 1; U.habis = false; },
     atas(n, mask = 'atas', lm = 1e9, laju = 1) { if (!n) { if (at) at.sel = 1; return; } if (at && at.n === n && !at.sel) { at.lama = lm; return; } const c = ORANG[TOKOH[nama]?.jk || 'm'].klip[n]; at = { n, m: MASK[mask], t: 0, lama: Math.min(lm, c.l ? 1e9 : c.d), laju, sel: 0 }; aw = Math.min(aw, .3); },
