@@ -1,0 +1,113 @@
+{
+ "_catatan": "Satuan meter, x ke timur, z ke selatan. 'titik' = titik yang dilewati garis tengah jalan (spline). Nama simpang boleh dipakai sebagai titik. 'lebar' = lebar aspal seluruhnya termasuk bahu kiri dan kanan. Lebar satu lajur = (lebar - 2 x bahu) / lajur. 'lubang' = [jarak dari awal jalan, geser dari garis tengah (positif = kiri)]. 'polisiTidur' = jarak dari awal jalan.",
+ "simpang": {
+  "bundaran": {
+   "titik": [0, 0],
+   "bundaran": {
+    "pulau": 16,
+    "lajur": 2
+   },
+   "sudut": 12
+  },
+  "pertigaan": {
+   "titik": [205.5, -204.8],
+   "sudut": 9,
+   "lampu": true
+  }
+ },
+ "jalan": [
+  {
+   "id": "utama",
+   "nama": "Jl. Raya Tengah",
+   "jenis": "utama",
+   "lajur": 4,
+   "lebar": 16,
+   "bahu": 1,
+   "trotoar": 4,
+   "titik": [
+    "bundaran",
+    [30, 0],
+    [58.2, -2.3],
+    [85.7, -9.3],
+    [111.6, -20.6],
+    [135.4, -36.1],
+    [156.2, -55.2],
+    [173.7, -77.5],
+    [187.3, -102.3],
+    [196.6, -129.1],
+    [201.3, -157],
+    [204, -186.9],
+    "pertigaan"
+   ],
+   "lubang": [
+    [74, 5.6],
+    [118, -2.1],
+    [161, 1.4],
+    [214, -5.3],
+    [262, 4.9]
+   ],
+   "polisiTidur": []
+  },
+  {
+   "id": "biasa",
+   "nama": "Jl. Kenanga",
+   "jenis": "biasa",
+   "lajur": 2,
+   "lebar": 9,
+   "bahu": 1,
+   "trotoar": 3,
+   "titik": [
+    "bundaran",
+    [0, -42],
+    [2, -57.5],
+    [7.8, -72.1],
+    [17, -84.7],
+    [29.1, -94.6],
+    [76.7, -128.4],
+    [125.6, -156],
+    [180.1, -188.9],
+    "pertigaan",
+    [227.6, -218.6],
+    [239.3, -223.6],
+    [252, -224.9],
+    [264.5, -222.4],
+    [275.6, -216.2],
+    [284.4, -206.9],
+    [290.1, -195.5],
+    [292, -182.9],
+    [292, -172],
+    [289.8, -138],
+    [283.2, -104.6],
+    [272.3, -72.3],
+    [257.3, -41.7],
+    [238.5, -13.3],
+    [216.1, 12.4],
+    [190.6, 35],
+    [162.4, 54.1],
+    [132, 69.3],
+    [99.8, 80.5],
+    [66.5, 87.5],
+    [49.9, 87.4],
+    [34, 82.7],
+    [20.1, 73.7],
+    [9.3, 61.2],
+    [2.5, 46.1],
+    [0.1, 29.8],
+    "bundaran"
+   ],
+   "lubang": [
+    [88, 1.7],
+    [171, -2.3],
+    [330, 2.1],
+    [428, -1.2],
+    [520, 2.6],
+    [612, -2.4]
+   ],
+   "polisiTidur": [
+    120,
+    395,
+    560
+   ]
+  }
+ ]
+}
